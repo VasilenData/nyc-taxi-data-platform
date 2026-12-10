@@ -5,6 +5,35 @@ workflows activate from the default branch for the window below.** No multiweek 
 history, outbound email delivery, persistent cloud warehouse or live taxi feed is
 claimed. AWS remains offline-only.
 
+## Interim finding, 10 December 2026: the scheduler, not the pipeline, misses the deadline
+
+Across the **24 scheduled replays from 15 November to 9 December 2026**, every
+replay step completed: load, dbt models/tests and atomic publication. The red
+runs come from the independent freshness check, which is doing its job: GitHub
+created the scheduled run **8.7 hours after the 03:17 UTC due time at the median**
+(minimum 1.1 h, maximum 23.1 h), so publication landed outside the three-hour
+allowance in **23 of 24 slots**. Only the 4 December slot launched in time and passed.
+
+| Measure (24 scheduled slots) | Observed |
+|---|---|
+| Replay step succeeded | 24 / 24 |
+| Published within the 3-hour freshness allowance | 1 / 24 |
+| Median launch delay after due time | 8.7 h |
+| Worst launch delay | 23.1 h (2 December slot, created 3 December 02:24 UTC) |
+
+Delays are computed from each run's `created_at` in the
+[workflow run history](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/operating-replay.yml),
+consistent with GitHub's note that scheduled workflows can be delayed or dropped
+during periods of high load
+([docs](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)).
+
+**Decision.** The three-hour rule and the failed slots stay unchanged; relaxing
+the deadline after the fact would hide the finding. For a real freshness target,
+hosted cron should not be the trigger: an external scheduler (for example a
+cloud scheduler calling `workflow_dispatch`, or the orchestrator's own schedule
+on persistent compute) would own launch time, and the existing checker would keep
+measuring publication. The window ends on 14 December; a final summary will follow.
+
 ## First scheduled attempt: delayed launch and unavailable metadata
 
 The [15 November scheduled run](https://github.com/VasilenData/nyc-taxi-data-platform/actions/runs/43706325459)
