@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/ci.yml)
 
-**A batch pipeline where a bad refresh can never replace the last good dataset.** It turns inconsistent public NYC taxi records into reconciled analytics tables, keeps every rejected row with a reason, and publishes all eight tables at once by switching views in one transaction.
+**A batch pipeline where a bad refresh can never replace the last good dataset.** It turns inconsistent public NYC taxi records into reconciled analytics tables, keeps every rejected row with a reason, and publishes all eight tables by switching views in one transaction.
 
 [Explore the data](https://vasilendata.github.io/nyc-taxi-data-platform/explorer/) · [Watch failure and recovery in 74 s](https://vasilendata.github.io/demos/nyc-recovery/) · [Full evidence](docs/DETAILS.md)
 
@@ -12,8 +12,8 @@
 
 - **31,593,944 rows** (TLC, Jan to Oct 2023): 30,694,510 valid facts plus 899,434 quarantined rows reconcile exactly ([run](measurements/full-quality-2026-11-15.json)).
 - **A failed candidate changes nothing.** An exception or process death before commit leaves all nine consumer relations intact ([tests](tests/test_publication.py)).
-- **Publication from 16.9 s to 0.48 s.** One transaction repoints eight views (5 ms) instead of copying eight tables. Full pipeline 89.1 s to 72.4 s, one local run each ([measurement](measurements/publication-swap-2026-12-12.json)).
-- **30-day scheduled replay:** all 24 replays completed, but GitHub launched them a median 8.7 h late, so 23 of 24 missed the 3-hour freshness check. The monitor caught scheduler lag ([analysis](docs/OPERATING_HISTORY.md)).
+- **Publication from 16.9 s to 0.48 s.** One transaction repoints eight views (5 ms) instead of copying tables. Full pipeline 89.1 s to 72.4 s, one local run each ([measurement](measurements/publication-swap-2026-12-12.json)).
+- **30-day scheduled replay:** all 24 replays to Dec 10 completed, but GitHub launched them a median 8.7 h late, so 23 of 24 missed the 3-hour freshness check. The monitor caught scheduler lag ([analysis](docs/OPERATING_HISTORY.md)).
 
 ```mermaid
 flowchart TD
