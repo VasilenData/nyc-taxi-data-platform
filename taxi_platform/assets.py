@@ -1,14 +1,16 @@
 """Dagster assets: partitioned raw load, then the whole dbt graph, then data-quality checks."""
 
 from collections.abc import Mapping
+import os
 from typing import Any
 
 import dagster as dg
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
 from . import config, ingest
-from .publication import TABLES, publish
+from .publication import TABLES, publish, seed_release_schema
 from .revision import model_signature, requires_full_refresh
+from .schema import release_schema_for_run
 
 MONTHS = dg.MonthlyPartitionsDefinition(start_date="2023-01", end_offset=0, fmt="%Y-%m")
 
@@ -35,24 +37,42 @@ class Translator(DagsterDbtTranslator):
 )
 def raw_trips(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
     result = ingest.load_month(context.partition_key)
-    return dg.MaterializeResult(metadata={k: dg.MetadataValue.text(str(v)) for k, v in result.items()}
-                                | {"rows": dg.MetadataValue.int(result["rows"])})
+    return dg.MaterializeResult(
+        metadata={k: dg.MetadataValue.text(str(v)) for k, v in result.items()}
+        | {"rows": dg.MetadataValue.int(result["rows"])}
+    )
 
 
 @dbt_assets(manifest=dbt_project.manifest_path, dagster_dbt_translator=Translator())
 def taxi_dbt_assets(context: dg.AssetExecutionContext, dbt: DbtCliResource):
     # `build` = run + test + seed in dependency order; a failing test stops downstream models.
     signature = model_signature()
+    release_schema = release_schema_for_run(context.run_id)
     with ingest.connect() as con:
         full_refresh = requires_full_refresh(con)
+        seeded = seed_release_schema(con, release_schema)
     arguments = ["build", "--full-refresh"] if full_refresh else ["build"]
-    context.log.info(f"Transformation signature {signature}; full_refresh={full_refresh}")
-    yield from dbt.cli(arguments, context=context).stream()
+    context.log.info(
+        f"Transformation signature {signature}; full_refresh={full_refresh}; "
+        f"seeded_classifier={seeded}; schema={release_schema}"
+    )
+    previous_schema = os.environ.get("TAXI_BUILD_SCHEMA")
+    os.environ["TAXI_BUILD_SCHEMA"] = release_schema
+    try:
+        yield from dbt.cli(arguments, context=context).stream()
+    finally:
+        if previous_schema is None:
+            os.environ.pop("TAXI_BUILD_SCHEMA", None)
+        else:
+            os.environ["TAXI_BUILD_SCHEMA"] = previous_schema
     if model_signature() != signature:
         raise ValueError("Transformation files changed during build; publication refused")
 
 
-@dg.asset(deps=[dg.AssetKey(name) for name in TABLES], group_name="publication",
-          description="Validate the build snapshot and atomically replace all main consumer tables.")
-def published_warehouse() -> dg.MaterializeResult:
-    return dg.MaterializeResult(metadata=publish())
+@dg.asset(
+    deps=[dg.AssetKey(name) for name in TABLES],
+    group_name="publication",
+    description="Validate the run's release schema and atomically switch all main consumer views.",
+)
+def published_warehouse(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
+    return dg.MaterializeResult(metadata=publish(release_schema=release_schema_for_run(context.run_id)))

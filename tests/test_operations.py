@@ -1,4 +1,5 @@
 """Clock-controlled monitor properties; no simulated dates are operating history."""
+
 from datetime import datetime, timedelta, timezone
 import os
 import sys
@@ -21,11 +22,17 @@ def record(history, slot, attempt, seconds, snapshot, status="success"):
     directory = history / "attempts" / slot / attempt
     started = (NOW - timedelta(seconds=seconds)).isoformat()
     ops.immutable_json(directory / "started.json", {"slot_id": slot, "attempt_id": attempt, "started_at_utc": started})
-    result = {"slot_id": slot, "attempt_id": attempt, "started_at_utc": started,
-              "finished_at_utc": (NOW - timedelta(seconds=seconds - 1)).isoformat(),
-              "status": status, "classification": "completed" if status == "success" else "publication_refused",
-              "elapsed_seconds": 1, "ingestion_elapsed_seconds": .1,
-              "published": snapshot if status == "success" else None}
+    result = {
+        "slot_id": slot,
+        "attempt_id": attempt,
+        "started_at_utc": started,
+        "finished_at_utc": (NOW - timedelta(seconds=seconds - 1)).isoformat(),
+        "status": status,
+        "classification": "completed" if status == "success" else "publication_refused",
+        "elapsed_seconds": 1,
+        "ingestion_elapsed_seconds": 0.1,
+        "published": snapshot if status == "success" else None,
+    }
     ops.immutable_json(directory / "result.json", result)
 
 
@@ -34,8 +41,8 @@ def history(tmp_path, monkeypatch):
     monkeypatch.setattr(ops, "utcnow", lambda: NOW)
     root, database = tmp_path / "history", tmp_path / "warehouse.duckdb"
     with duckdb.connect(str(database)) as con:
-        candidate(con, 4, 1)
-        publish(con)
+        candidate(con, 4, 1, "release_initial")
+        publish(con, release_schema="release_initial")
     ops.plan_slot(root, "cycle", (NOW - timedelta(seconds=60)).isoformat())
     snapshot = ops.consumer_snapshot(database)
     record(root, "cycle", "first", 50, snapshot)
@@ -53,8 +60,12 @@ def test_immutable_files_are_idempotent_and_refuse_replacement(tmp_path):
 
 
 def test_delivery_timestamp_records_verified_write_not_detection_start(tmp_path, monkeypatch):
-    alert = {"slot_id": "cycle", "attempt_id": "a", "state": "publication_failed",
-             "observed_at_utc": (NOW - timedelta(seconds=2)).isoformat()}
+    alert = {
+        "slot_id": "cycle",
+        "attempt_id": "a",
+        "state": "publication_failed",
+        "observed_at_utc": (NOW - timedelta(seconds=2)).isoformat(),
+    }
     monkeypatch.setattr(ops, "utcnow", lambda: NOW)
     receipt = ops.local_delivery(tmp_path, alert)
     assert receipt["delivered_at_utc"] == NOW.isoformat()
@@ -105,19 +116,23 @@ def test_repeated_detection_and_later_healthy_retries_do_not_duplicate_recovery(
 def test_warehouse_drift_can_recover_and_recur_as_a_new_incident(history):
     root, database, _ = history
     with duckdb.connect(str(database)) as con:
-        con.execute("update main.fct_trips set value=99")
+        schema = con.execute("select release_schema from main.publication").fetchone()[0]
+        con.execute(f'update "{schema}".fct_trips set value=99')
     first = ops.check_and_deliver(root, database, "drift")
     incident = first["deliveries"][0]["alert_id"]
     with duckdb.connect(str(database)) as con:
-        con.execute("update main.fct_trips set value=1")
+        schema = con.execute("select release_schema from main.publication").fetchone()[0]
+        con.execute(f'update "{schema}".fct_trips set value=1')
     recovery = ops.check_and_deliver(root, database, "repair")
     notice = ops.read_json(root / recovery["deliveries"][0]["artifact"])
     assert notice["slot_id"] == "warehouse" and notice["resolved_alert_ids"] == [incident]
     assert ops.check_and_deliver(root, database, "healthy")["deliveries"] == []
     with duckdb.connect(str(database)) as con:
-        con.execute("update main.fct_trips set value=99")
+        schema = con.execute("select release_schema from main.publication").fetchone()[0]
+        con.execute(f'update "{schema}".fct_trips set value=99')
     # A later real observation has a distinct incident identity.
     from unittest.mock import patch
+
     with patch.object(ops, "utcnow", return_value=NOW + timedelta(seconds=1)):
         again = ops.check_and_deliver(root, database, "drift-again")
     assert again["deliveries"][0]["alert_id"] != incident
@@ -126,8 +141,10 @@ def test_warehouse_drift_can_recover_and_recur_as_a_new_incident(history):
 def test_interrupted_ingestion_and_publication_have_distinct_deadlines(tmp_path):
     ops.plan_slot(tmp_path, "cycle", (NOW - timedelta(seconds=400)).isoformat())
     directory = tmp_path / "attempts/cycle/a"
-    ops.immutable_json(directory / "started.json", {"slot_id": "cycle", "attempt_id": "a",
-                       "started_at_utc": (NOW - timedelta(seconds=400)).isoformat()})
+    ops.immutable_json(
+        directory / "started.json",
+        {"slot_id": "cycle", "attempt_id": "a", "started_at_utc": (NOW - timedelta(seconds=400)).isoformat()},
+    )
     assert ops.assess(tmp_path, tmp_path / "none", observed_at=NOW)["slots"][0]["state"] == "ingestion_overdue"
     ops.immutable_json(directory / "ingested.json", {"status": "success"})
     assert ops.assess(tmp_path, tmp_path / "none", observed_at=NOW)["slots"][0]["state"] == "publication_overdue"
@@ -135,24 +152,30 @@ def test_interrupted_ingestion_and_publication_have_distinct_deadlines(tmp_path)
 
 def test_logs_are_drained_but_retained_bytes_are_bounded(tmp_path):
     log = tmp_path / "bounded.log"
-    result = bounded_command([sys.executable, "-c", "import sys; sys.stdout.write('x'*200000)"], log, os.environ.copy(), 10)
+    result = bounded_command(
+        [sys.executable, "-c", "import sys; sys.stdout.write('x'*200000)"], log, os.environ.copy(), 10
+    )
     assert result["exit_code"] == 0 and result["log_truncated"]
     assert result["log_bytes_emitted"] == 200000
     assert log.stat().st_size == LOG_LIMIT
 
 
 def test_stuck_child_is_killed_with_a_timeout_classification(tmp_path):
-    result = bounded_command([sys.executable, "-c", "import time; time.sleep(5)"], tmp_path / "timeout.log", os.environ.copy(), .05)
+    result = bounded_command(
+        [sys.executable, "-c", "import time; time.sleep(5)"], tmp_path / "timeout.log", os.environ.copy(), 0.05
+    )
     assert result["timed_out"] and result["exit_code"] != 0
 
 
 def test_timeout_stops_an_observed_descendant_writer(tmp_path, monkeypatch):
     ready, marker = tmp_path / "ready", tmp_path / "marker"
     interpreter = getattr(sys, "_base_executable", sys.executable)
-    child = ("import os,time; from pathlib import Path; "
-             f"Path({str(ready)!r}).write_text(str(os.getpid())); "
-             f"marker=Path({str(marker)!r}); "
-             "exec('while True:\\n marker.write_text(str(time.monotonic_ns()))\\n time.sleep(.02)')")
+    child = (
+        "import os,time; from pathlib import Path; "
+        f"Path({str(ready)!r}).write_text(str(os.getpid())); "
+        f"marker=Path({str(marker)!r}); "
+        "exec('while True:\\n marker.write_text(str(time.monotonic_ns()))\\n time.sleep(.02)')"
+    )
     parent = f"import subprocess,time; subprocess.Popen({[interpreter, '-c', child]!r}); time.sleep(30)"
     original_popen = subprocess.Popen
 
@@ -170,7 +193,7 @@ def test_timeout_stops_an_observed_descendant_writer(tmp_path, monkeypatch):
                     if time.monotonic() > deadline:
                         replay.terminate_tree(process.pid)
                         raise AssertionError("Descendant did not reach its observed write boundary")
-                    time.sleep(.01)
+                    time.sleep(0.01)
                 raise subprocess.TimeoutExpired(args[0], timeout)
             return real_wait(timeout=timeout)
 
@@ -182,7 +205,7 @@ def test_timeout_stops_an_observed_descendant_writer(tmp_path, monkeypatch):
     assert result["timed_out"]
     assert int(ready.read_text()) in result["terminated_process_ids"]
     stopped = marker.read_text()
-    time.sleep(.1)
+    time.sleep(0.1)
     assert marker.read_text() == stopped
 
 

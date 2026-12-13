@@ -127,16 +127,18 @@ provide column-level SQL lineage inference.
 
 Graph: `raw.trips` → `stg_trips_classified` → `stg_trips` /
 `trips_quarantine` → `fct_trips` and the daily, hourly and quality marts.
-The zone lookup seed also feeds the fact joins. All eight managed consumer
-tables cross the same publication transaction.
+The zone lookup seed also feeds the fact joins. The eight consumer relations
+are published as stable `main` views in one transaction.
 
 ## Recovery boundary
 
 On a failed candidate, consumers retain their last good `main` publication.
-Raw and `build` may contain the failed candidate for diagnosis. Correct the
-source/rule, produce a fresh plan and retry. Audit metadata retains successful
-publication history; the DuckDB pipeline does not retain old table versions for
-arbitrary time travel. Reverting a previously accepted rule requires rebuilding
-and republishing its valid data. The optional [Iceberg comparison](ICEBERG.md)
-demonstrates single-table snapshot rollback separately, without claiming an
-eight-table Iceberg transaction.
+Raw data and the run-specific `release_<run_id>` schema may remain for diagnosis.
+Correct the source/rule, produce a fresh plan and retry. The publisher retains
+two release schemas total, the active release and its immediate predecessor; run
+`python -m taxi_platform.publication --rollback --database data/warehouse.duckdb`
+to switch to that predecessor. Audit metadata is longer-lived, but the DuckDB
+pipeline does not retain old table versions for arbitrary time travel. Reverting
+a previously accepted rule requires rebuilding and republishing its valid data.
+The optional [Iceberg comparison](ICEBERG.md) demonstrates single-table snapshot
+rollback separately, without claiming an eight-table Iceberg transaction.

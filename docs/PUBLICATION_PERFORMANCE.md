@@ -1,5 +1,7 @@
 # Measuring publication without weakening recovery
 
+> Historical note: this page records the 14 November table-copy ordering experiment. The current publisher switches eight `main` views to a run-specific release schema. For current end-to-end timings, see the [12 December before/after measurement](../measurements/publication-swap-2026-12-12.json) and [current design](DETAILS.md#results-at-a-glance).
+
 The November 12 end-to-end benchmark identified a concrete cost: 31.976 of the
 33.074 publication seconds were spent copying eight reporting tables. Those
 historical numbers remain unchanged. This experiment isolates the publication

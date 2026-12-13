@@ -5,13 +5,18 @@ roundoff; neither NaN nor infinity is accepted. This guards the listed report
 metrics, not an independent reproduction of every fact-table transformation.
 """
 
+from .schema import quote_schema
+
+
 CONTRACTS = {
     "mart_daily_borough": {
         "keys": ("pickup_date", "pickup_borough"),
         "dimensions": ("pickup_date", "coalesce(pickup_borough, 'Unknown') as pickup_borough"),
         "metrics": {
-            "revenue": "sum(total_amount)", "avg_fare": "avg(fare_amount)",
-            "avg_distance_miles": "avg(distance_miles)", "avg_duration_min": "avg(duration_min)",
+            "revenue": "sum(total_amount)",
+            "avg_fare": "avg(fare_amount)",
+            "avg_distance_miles": "avg(distance_miles)",
+            "avg_duration_min": "avg(duration_min)",
             "avg_tip_pct": "avg(tip_pct)",
         },
     },
@@ -23,14 +28,19 @@ CONTRACTS = {
 }
 
 
-def validate_marts(con) -> None:
+def validate_marts(con, schema: str = "build") -> None:
+    candidate = quote_schema(schema)
     for name, contract in CONTRACTS.items():
         keys, metrics = contract["keys"], contract["metrics"]
         # A full join exposes missing AND output-only groups. Window counts expose
         # duplicate keys even where duplicated/split rows conserve global totals.
         measures = ", ".join(f"{expression} as {column}" for column, expression in metrics.items())
-        conditions = ["e.present is null", "a.present is null", "a.grain_count <> 1",
-                      "a.trips is distinct from e.trips"]
+        conditions = [
+            "e.present is null",
+            "a.present is null",
+            "a.grain_count <> 1",
+            "a.trips is distinct from e.trips",
+        ]
         for column in metrics:
             conditions.append(f"""(case
                 when e.{column} is null then a.{column} is not null
@@ -40,13 +50,13 @@ def validate_marts(con) -> None:
                 end)""")
         join = " and ".join(f"e.{key} is not distinct from a.{key}" for key in keys)
         bad = con.execute(f"""with expected as (
-            select {', '.join(contract['dimensions'])}, count(*) trips, {measures}, true present
-            from build.fct_trips group by {', '.join(str(i + 1) for i in range(len(keys)))}
+            select {", ".join(contract["dimensions"])}, count(*) trips, {measures}, true present
+            from {candidate}.fct_trips group by {", ".join(str(i + 1) for i in range(len(keys)))}
         ), actual as (
-            select *, true present, count(*) over (partition by {', '.join(keys)}) grain_count
-            from build.{name}
+            select *, true present, count(*) over (partition by {", ".join(keys)}) grain_count
+            from {candidate}.{name}
         )
         select count(*) from expected e full outer join actual a on {join}
-        where {' or '.join(conditions)}""").fetchone()[0]
+        where {" or ".join(conditions)}""").fetchone()[0]
         if bad:
             raise ValueError(f"Publication refused: {name} grain/metric mismatch ({bad} rows)")

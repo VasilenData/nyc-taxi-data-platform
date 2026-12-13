@@ -1,4 +1,5 @@
 """Review/apply plans must not operate against changed inputs or state."""
+
 import copy
 import json
 import os
@@ -20,10 +21,20 @@ ROOT = Path(__file__).resolve().parents[1]
 def initial(tmp_path_factory):
     work = tmp_path_factory.mktemp("change-plan")
     database = work / "initial.duckdb"
-    environment = {**os.environ, "TAXI_DB": str(database), "TAXI_DATA_DIR": str(config.SAMPLE_DIR),
-                   "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
-    result = subprocess.run([sys.executable, "run_pipeline.py", "2023-01", "2023-02"],
-                            cwd=ROOT, env=environment, capture_output=True, text=True, timeout=600)
+    environment = {
+        **os.environ,
+        "TAXI_DB": str(database),
+        "TAXI_DATA_DIR": str(config.SAMPLE_DIR),
+        "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
+    }
+    result = subprocess.run(
+        [sys.executable, "run_pipeline.py", "2023-01", "2023-02"],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
     return database
 
@@ -59,11 +70,13 @@ def test_reviewed_source_and_warehouse_cannot_change(initial, tmp_path):
         validate_plan(plan)
 
 
-@pytest.mark.parametrize("relation", ["raw.trips", "build.stg_trips_classified", "main.fct_trips"])
+@pytest.mark.parametrize("relation", ["raw.trips", "release.stg_trips_classified", "release.fct_trips"])
 def test_same_count_value_edits_invalidate_reviewed_plan(initial, tmp_path, relation):
     database = working_copy(initial, tmp_path)
     plan = create_plan(database, config.SAMPLE_DIR, [])
     with duckdb.connect(str(database)) as con:
+        schema = con.execute("select release_schema from main.publication").fetchone()[0]
+        relation = relation.replace("release", f'"{schema}"')
         con.execute(f"update {relation} set fare_amount = fare_amount + 0.01")
     # These changes retain the publication UUID, every row count and all load
     # timestamps. A plan bound only to those identifiers misses real drift.
@@ -109,6 +122,7 @@ def test_plan_cannot_be_edited_or_reused_after_model_change(initial, tmp_path, m
     with pytest.raises(ValueError, match="checksum"):
         validate_plan(edited)
     import taxi_platform.change_plan as changes
+
     monkeypatch.setattr(changes, "model_signature", lambda: "new-model")
     with pytest.raises(ValueError, match="Transformation changed"):
         validate_plan(plan)
@@ -130,8 +144,10 @@ def test_required_column_removal_is_refused_before_replacement(initial, tmp_path
     before = database.read_bytes()
     source = tmp_path / "yellow_tripdata_2023-01.parquet"
     with duckdb.connect() as con:
-        con.execute("copy (select * exclude(fare_amount) from read_parquet(?)) to ? (format parquet)",
-                    [str(config.SAMPLE_DIR / source.name), str(source)])
+        con.execute(
+            "copy (select * exclude(fare_amount) from read_parquet(?)) to ? (format parquet)",
+            [str(config.SAMPLE_DIR / source.name), str(source)],
+        )
     with pytest.raises(ValueError, match="missing required columns.*fare_amount"):
         create_plan(database, tmp_path, ["2023-01"])
     assert database.read_bytes() == before
@@ -142,20 +158,38 @@ def test_apply_correction_preserves_other_month_or_last_good_publication(initial
     database = working_copy(initial, tmp_path)
     source = tmp_path / "yellow_tripdata_2023-01.parquet"
     with duckdb.connect() as con:
-        change = "case when row_number() over () % 5 < 2 then -5 else fare_amount end as fare_amount" if poisoned \
+        change = (
+            "case when row_number() over () % 5 < 2 then -5 else fare_amount end as fare_amount"
+            if poisoned
             else "total_amount + 1 as total_amount"
+        )
         # An extra source column is a compatible schema change; it is audited and
         # ignored by the loader, while every existing required field is retained.
-        con.execute(f"copy (select * replace({change}), 'correction' extra_source_note "
-                    "from read_parquet(?)) to ? (format parquet)",
-                    [str(config.SAMPLE_DIR / source.name), str(source)])
+        con.execute(
+            f"copy (select * replace({change}), 'correction' extra_source_note "
+            "from read_parquet(?)) to ? (format parquet)",
+            [str(config.SAMPLE_DIR / source.name), str(source)],
+        )
     plan = create_plan(database, tmp_path, ["2023-01"])
     assert plan["reload_months"] == ["2023-01"] and not plan["full_reclassification"]
     plan_file, result_file = tmp_path / "plan.json", tmp_path / "result.json"
     plan_file.write_text(json.dumps(plan))
-    result = subprocess.run([sys.executable, "-m", "taxi_platform.change_plan", "apply",
-                             "--plan", str(plan_file), "--output", str(result_file)],
-                            cwd=ROOT, capture_output=True, text=True, timeout=600)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "taxi_platform.change_plan",
+            "apply",
+            "--plan",
+            str(plan_file),
+            "--output",
+            str(result_file),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
     assert result.returncode == (1 if poisoned else 0), result.stdout[-3000:] + result.stderr[-3000:]
     report = json.loads(result_file.read_text())
     assert report["unaffected_classifier_months"] == ["2023-02"]
@@ -170,14 +204,28 @@ def test_model_change_rebuilds_unchanged_source_history(initial, tmp_path):
     # Source files are unchanged. A normal build must repair all incremental rows.
     with duckdb.connect(str(database)) as con:
         expected = con.execute("select count(*), sum(fare_amount) from main.stg_trips_classified").fetchone()
-        con.execute("update build.stg_trips_classified set fare_amount = 0 where _source_month='2023-02'")
+        schema = con.execute("select release_schema from main.publication").fetchone()[0]
+        con.execute(f"update \"{schema}\".stg_trips_classified set fare_amount = 0 where _source_month='2023-02'")
         con.execute("update main.publication set model_sha256 = 'older-model'")
     plan = create_plan(database, config.SAMPLE_DIR, [])
     plan_file, result_file = tmp_path / "plan.json", tmp_path / "result.json"
     plan_file.write_text(json.dumps(plan))
-    result = subprocess.run([sys.executable, "-m", "taxi_platform.change_plan", "apply",
-                             "--plan", str(plan_file), "--output", str(result_file)],
-                            cwd=ROOT, capture_output=True, text=True, timeout=600)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "taxi_platform.change_plan",
+            "apply",
+            "--plan",
+            str(plan_file),
+            "--output",
+            str(result_file),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
     with duckdb.connect(str(database), read_only=True) as con:
         actual = con.execute("select count(*), sum(fare_amount) from main.stg_trips_classified").fetchone()

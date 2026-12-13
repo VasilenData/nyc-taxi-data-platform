@@ -1,4 +1,5 @@
 """A benchmark must prove what ran and must not silently substitute sample data."""
+
 import hashlib
 import json
 import os
@@ -12,8 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def run_benchmark(*args):
     env = os.environ.copy()
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
-    return subprocess.run([sys.executable, "scripts/benchmark.py", *map(str, args)],
-                          cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+    return subprocess.run(
+        [sys.executable, "scripts/benchmark.py", *map(str, args)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
 
 
 def test_full_benchmark_cannot_fall_back_to_bundled_samples(tmp_path):
@@ -62,7 +69,8 @@ def test_sample_benchmark_records_verifiable_pipeline_result(tmp_path):
     assert len(record["source"]["source_sha256"]["run_pipeline.py"]) == 64
     assert all(len(source["sha256"]) == 64 for source in record["inputs"])
     assert record["publication"]["tables"] == 8
-    assert 0 <= record["publication"]["copy_seconds"] <= record["publication"]["publication_seconds"]
+    assert 0 <= record["publication"]["swap_seconds"] <= record["publication"]["publication_seconds"]
+    assert record["publication"]["release_schema"].startswith("release_")
     assert record["resources"]["peak_summed_process_rss_bytes"] > 0
     assert record["resources"]["samples"] > 1
     assert record["resources"]["peak_working_directory_bytes"] >= record["warehouse"]["checkpointed_database_bytes"]

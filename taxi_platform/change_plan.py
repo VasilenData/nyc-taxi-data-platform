@@ -4,6 +4,7 @@ Single-writer maintenance workflow. Raw working data can change on a failed buil
 the eight consumer tables retain their last good transaction. A correction reloads
 only changed source months; downstream fact/mart tables are still rebuilt together.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,6 +19,7 @@ import duckdb
 from . import config, ingest
 from .publication import TABLES
 from .revision import model_files, model_signature, published_revision
+from .schema import quote_schema
 
 PLAN_VERSION = 2
 
@@ -27,10 +29,13 @@ def digest(value) -> str:
 
 
 def raw_state(con) -> list:
-    return [list(row) for row in con.execute("""select _source_month, count(*),
+    return [
+        list(row)
+        for row in con.execute("""select _source_month, count(*),
         cast(min(_loaded_at) as varchar), cast(max(_loaded_at) as varchar),
         cast(coalesce(sum(hash(t)), 0) as varchar)
-        from raw.trips t group by 1 order by 1""").fetchall()]
+        from raw.trips t group by 1 order by 1""").fetchall()
+    ]
 
 
 def relation_state(con) -> dict:
@@ -40,35 +45,51 @@ def relation_state(con) -> dict:
     publication ID and raw load timestamps have not changed. Schema guards also
     detect added nullable columns, which row counts alone cannot identify.
     """
-    existing = {tuple(row) for row in con.execute("""select table_schema, table_name
+    existing = {
+        tuple(row)
+        for row in con.execute("""select table_schema, table_name
         from information_schema.tables where table_catalog = current_database()
-        """).fetchall()}
-    relations = [("raw", "trips"), ("build", "stg_trips_classified"),
-                 *(("main", name) for name in (*TABLES, "publication"))]
+        """).fetchall()
+    }
+    release_schema = published_revision(con).get("release_schema") or "build"
+    relations = [
+        ("raw", "trips"),
+        (release_schema, "stg_trips_classified"),
+        *(("main", name) for name in (*TABLES, "publication")),
+    ]
     result = {}
     for namespace, name in relations:
         key = f"{namespace}.{name}"
         if (namespace, name) not in existing:
             result[key] = None
             continue
-        query_name = f'"{namespace}"."{name}"'
+        query_name = f'{quote_schema(namespace)}."{name}"'
         result[key] = {
             "schema": [list(row[:2]) for row in con.execute(f"describe {query_name}").fetchall()],
-            "rows_and_fingerprint": list(con.execute(f"""select count(*),
-                cast(coalesce(sum(hash(t)), 0) as varchar) from {query_name} t""").fetchone())}
+            "rows_and_fingerprint": list(
+                con.execute(f"""select count(*),
+                cast(coalesce(sum(hash(t)), 0) as varchar) from {query_name} t""").fetchone()
+            ),
+        }
     return result
 
 
 def consumer_state(con) -> dict:
     # Commutative fingerprints detect changed contents without relying on row
     # order. These are regression checksums, not cryptographic integrity proofs.
-    relations = {name: list(con.execute(f'''select count(*),
-        cast(coalesce(sum(hash(t)), 0) as varchar) from main."{name}" t''').fetchone())
-        for name in (*TABLES, "publication")}
-    classified = {month: [count, fingerprint] for month, count, fingerprint in
-                  con.execute("""select _source_month, count(*),
+    relations = {
+        name: list(
+            con.execute(f'''select count(*),
+        cast(coalesce(sum(hash(t)), 0) as varchar) from main."{name}" t''').fetchone()
+        )
+        for name in (*TABLES, "publication")
+    }
+    classified = {
+        month: [count, fingerprint]
+        for month, count, fingerprint in con.execute("""select _source_month, count(*),
                     cast(sum(hash(t)) as varchar) from main.stg_trips_classified t
-                    group by 1 order by 1""").fetchall()}
+                    group by 1 order by 1""").fetchall()
+    }
     return {"relations": relations, "classified_months": classified}
 
 
@@ -85,8 +106,11 @@ def create_plan(database: Path, data_dir: Path, months: list[str]) -> dict:
         existing = raw_state(con)
         relations = relation_state(con)
         published_columns = {r[0] for r in con.execute("describe main.publication").fetchall()}
-        old_files_json = con.execute("select model_files from main.publication").fetchone()[0] \
-            if "model_files" in published_columns else None
+        old_files_json = (
+            con.execute("select model_files from main.publication").fetchone()[0]
+            if "model_files" in published_columns
+            else None
+        )
         old_files = json.loads(old_files_json) if old_files_json else {}
         sources = []
         for month in sorted(months):
@@ -96,27 +120,47 @@ def create_plan(database: Path, data_dir: Path, months: list[str]) -> dict:
             rows = con.execute("select count(*) from read_parquet(?)", [str(path)]).fetchone()[0]
             if not rows:
                 raise ValueError("Empty correction cannot replace an existing month")
-            previous = con.execute("""select source_sha256 from audit.source_loads
-                where source_month = ? order by loaded_at desc, load_id desc limit 1""", [month]).fetchone()
-            sources.append({"month": month, "file": path.name, "sha256": checksum,
-                            "rows": rows, "schema": schema,
-                            "reload": previous is None or previous[0] != checksum})
+            previous = con.execute(
+                """select source_sha256 from audit.source_loads
+                where source_month = ? order by loaded_at desc, load_id desc limit 1""",
+                [month],
+            ).fetchone()
+            sources.append(
+                {
+                    "month": month,
+                    "file": path.name,
+                    "sha256": checksum,
+                    "rows": rows,
+                    "schema": schema,
+                    "reload": previous is None or previous[0] != checksum,
+                }
+            )
     signature = model_signature()
     full_refresh = publication["model_sha256"] != signature
-    plan = {"schema_version": PLAN_VERSION, "created_utc": datetime.now(timezone.utc).isoformat(),
-            "database": str(database), "data_dir": str(data_dir),
-            "expected_publication": publication, "expected_raw_state": existing,
-            "expected_relation_state": relations, "fingerprint_duckdb_version": duckdb.__version__,
-            "model_sha256": signature, "model_files": model_files(), "sources": sources,
-            "changed_transformation_files": sorted(name for name in set(old_files) | set(model_files())
-                                                    if old_files.get(name) != model_files().get(name)),
-            "reload_months": [s["month"] for s in sources if s["reload"]],
-            "full_reclassification": full_refresh,
-            "affected_classification_months": sorted({r[0] for r in existing} | set(months)) if full_refresh
-                else [s["month"] for s in sources if s["reload"]],
-            "consumer_tables_rebuilt": list(TABLES),
-            "publication_boundary": "all eight consumer tables and current metadata, one DuckDB transaction",
-            "scope": "single writer; source-month incremental classification, full downstream fact/mart rebuild"}
+    plan = {
+        "schema_version": PLAN_VERSION,
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "database": str(database),
+        "data_dir": str(data_dir),
+        "expected_publication": publication,
+        "expected_raw_state": existing,
+        "expected_relation_state": relations,
+        "fingerprint_duckdb_version": duckdb.__version__,
+        "model_sha256": signature,
+        "model_files": model_files(),
+        "sources": sources,
+        "changed_transformation_files": sorted(
+            name for name in set(old_files) | set(model_files()) if old_files.get(name) != model_files().get(name)
+        ),
+        "reload_months": [s["month"] for s in sources if s["reload"]],
+        "full_reclassification": full_refresh,
+        "affected_classification_months": sorted({r[0] for r in existing} | set(months))
+        if full_refresh
+        else [s["month"] for s in sources if s["reload"]],
+        "consumer_tables_rebuilt": list(TABLES),
+        "publication_boundary": "all eight consumer tables and current metadata, one DuckDB transaction",
+        "scope": "single writer; source-month incremental classification, full downstream fact/mart rebuild",
+    }
     plan["plan_sha256"] = digest(plan)
     return plan
 
@@ -159,6 +203,7 @@ def apply_plan(plan: dict) -> dict:
                 loaded.append(ingest.load_month(source["month"], expected_sha256=source["sha256"]))
         if plan["reload_months"] or plan["full_reclassification"]:
             from run_pipeline import run
+
             success = run([])
         else:
             success = True
@@ -168,19 +213,25 @@ def apply_plan(plan: dict) -> dict:
         after = consumer_state(con)
         publication = published_revision(con)
     unaffected = set(before["classified_months"]) - set(plan["affected_classification_months"])
-    unchanged = all(before["classified_months"][m] == after["classified_months"].get(m)
-                    for m in unaffected)
-    return {"schema_version": 1, "completed_utc": datetime.now(timezone.utc).isoformat(),
-            "plan_sha256": plan["plan_sha256"], "success": success and unchanged,
-            "pipeline_success": success, "error": error,
-            "duration_seconds": round(time.perf_counter() - started, 3),
-            "reload_months": [r["month"] for r in loaded],
-            "full_reclassification": plan["full_reclassification"],
-            "unaffected_classifier_months": sorted(unaffected),
-            "unaffected_classifier_months_unchanged": unchanged,
-            "consumer_output_preserved": before == after,
-            "publication": publication, "before": before, "after": after,
-            "limits": "Controlled single-writer maintenance; raw working data may contain a failed candidate. No old-version retention."}
+    unchanged = all(before["classified_months"][m] == after["classified_months"].get(m) for m in unaffected)
+    return {
+        "schema_version": 1,
+        "completed_utc": datetime.now(timezone.utc).isoformat(),
+        "plan_sha256": plan["plan_sha256"],
+        "success": success and unchanged,
+        "pipeline_success": success,
+        "error": error,
+        "duration_seconds": round(time.perf_counter() - started, 3),
+        "reload_months": [r["month"] for r in loaded],
+        "full_reclassification": plan["full_reclassification"],
+        "unaffected_classifier_months": sorted(unaffected),
+        "unaffected_classifier_months_unchanged": unchanged,
+        "consumer_output_preserved": before == after,
+        "publication": publication,
+        "before": before,
+        "after": after,
+        "limits": "Controlled single-writer maintenance; raw working data may contain a failed candidate. No old-version retention.",
+    }
 
 
 def write_new(path: Path, value: dict):
@@ -210,13 +261,22 @@ def main() -> int:
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
         # dbt itself reads TAXI_DB; import Dagster only after setting the same path.
         import os
+
         os.environ["TAXI_DB"] = plan["database"]
         os.environ["TAXI_DATA_DIR"] = plan["data_dir"]
         record = apply_plan(plan)
     write_new(args.output, record)
-    print(json.dumps({"output": str(args.output), "reload_months": record["reload_months"],
-                      "full_reclassification": record["full_reclassification"],
-                      "success": record.get("success")}, indent=2))
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "reload_months": record["reload_months"],
+                "full_reclassification": record["full_reclassification"],
+                "success": record.get("success"),
+            },
+            indent=2,
+        )
+    )
     return 0 if record.get("success", True) else 1
 
 
