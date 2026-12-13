@@ -1,12 +1,12 @@
 # NYC Taxi Data Platform: full evidence
 
-The README is the short version. This page keeps every measurement, decision and limit that used to sit there, unchanged.
+The README is the short version. This page preserves the historical evidence and adds the current release-schema publication design and its full-data measurement.
 
 **Operating status:** Runs locally, in Docker and in CI. An AWS sandbox with scoped roles and query scan controls is prepared and statically validated; actual cloud deployment and a continuously operated production service have not been demonstrated.
 
 **Operating evidence:** A [dated 30,000-row local replay](OPERATING_HISTORY.md) records a refused candidate, preservation of all nine consumer relations, independent read-only detection, verified local inbox notices and recovery. The bounded daily replay and separate schedule monitor target **15 November–14 December 2026** from the default branch. [Actual workflow runs](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/operating-replay.yml) establish the history; no multiweek operation or email delivery is inferred from the configured schedule. **Interim finding (10 Dec):** all 24 scheduled replays completed, but GitHub launched them a median 8.7 h late, so 23 of 24 missed the 3-hour freshness check. The red runs are the monitor catching scheduler lag, not a pipeline failure ([analysis](OPERATING_HISTORY.md#interim-finding-10-december-2026-the-scheduler-not-the-pipeline-misses-the-deadline)).
 
-**View the result:** [measured publication optimization](PUBLICATION_PERFORMANCE.md) · [full-data pipeline measurement](../measurements/full-2026-11-12-final.json) · [correction and recovery exercise](CHANGE_MANAGEMENT.md) · [verified serving-backup restoration](CLOUD_CONTROLS.md)
+**View the result:** [current release-schema before/after measurement](../measurements/publication-swap-2026-12-12.json) · [historical copy-order experiment](PUBLICATION_PERFORMANCE.md) · [full-data pipeline measurement](../measurements/full-2026-11-12-final.json) · [correction and recovery exercise](CHANGE_MANAGEMENT.md) · [verified serving-backup restoration](CLOUD_CONTROLS.md)
 
 **Inspect the engineering:** [atomic publisher](../taxi_platform/publication.py) · [reviewable change plans](../taxi_platform/change_plan.py) · [failure tests](../tests/test_publication.py) · [AWS access and cost controls](../cloud/aws/template.json)
 
@@ -22,7 +22,11 @@ the changed contract: 30,694,510 valid facts plus 899,434 quarantined rows recon
 exactly. Its single 106.544-second run is correctness evidence, not a comparative
 speed claim. The dated timings below precede these additional checks.
 
-**14 November publication comparison:** on the same prepared 31.6-million-row workload, allowing unordered table copies reduced median publication wall time from **31.311 s to 24.165 s (22.8%)** across three alternating measured pairs. All eight tables and version metadata passed checks after every run, and rollback/reader-snapshot protections remain tested. The trade-off was **4.5% more CPU time, 0.8% more sampled peak RSS and 1.8% larger checkpointed files**. This is a local publication-only result, not an end-to-end or cloud speedup. [Repeated measurements, ranges and method](PUBLICATION_PERFORMANCE.md) · [raw evidence](../measurements/publication-order-2026-11-14.json).
+**14 November publication comparison:** on the same prepared 31.6-million-row workload, allowing unordered table copies reduced median publication wall time from **31.311 s to 24.165 s (22.8%)** across three alternating measured pairs. All eight tables and version metadata passed checks after every run, and rollback/reader-snapshot protections remain tested. The trade-off was **4.5% more CPU time, 0.8% more sampled peak RSS and 1.8% larger checkpointed files**. This is a historical local publication-only result for the table-copy design, not an end-to-end or cloud speedup. [Historical method and results](PUBLICATION_PERFORMANCE.md) · [raw evidence](../measurements/publication-order-2026-11-14.json).
+
+**12 December release-schema publication measurement:** on 31,593,944 January to October rows with identical source-file hashes, the pre-change run took **89.1 s end to end** and **16.9 s in publication**, of which **16.1 s** was copying eight tables. The new run took **72.4 s end to end** and **0.48 s in publication**: 0.40 s of validation and a 5 ms eight-view swap. Both runs pinned four CPUs, used a 4 GB DuckDB limit and passed the same reconciliation (30,694,510 valid plus 899,434 quarantined) and all 21 quality checks. One run before and one after, OS page cache not cleared: an observed 19% pipeline and 97% publication-step reduction, not a repeatability or cloud claim. Exact values are in the JSON. [Comparison JSON](../measurements/publication-swap-2026-12-12.json) · [after-run log](../measurements/publication-swap-2026-12-12.log).
+
+Each run builds and validates a run-specific `release_<run_id>` schema. The publisher switches the eight stable `main.*` relation names to views over that schema and updates the current-version row within one DuckDB transaction. It retains two release schemas total, the active release and its immediate predecessor. To roll back in the configured warehouse, run `python -m taxi_platform.publication --rollback --database data/warehouse.duckdb`; the command switches the views transactionally and records an audit action.
 
 Measured **12 November 2026**, including staged validation and publication of all eight consumer tables, in a new warehouse:
 
@@ -51,18 +55,18 @@ flowchart TD
     C --> D["dbt classification"]
     D --> E["Valid trips and fact table"]
     D --> F["Quarantine and rejection reasons"]
-    E --> G["Candidate marts in build schema"]
-    G --> P["Validate and commit one publication"]
-    P --> O["main: last-good consumer tables"]
+    E --> G["Candidate marts in release schema"]
+    G --> P["Validate and switch eight views"]
+    P --> O["main: views to last-good release"]
     C --> H["Run-level quality checks"]
     E --> H
     F --> H
 ```
 
 - **Ingestion:** reloads a month transactionally without accumulating a second copy; empty or failed replacements roll back to the previous data. Requires the top-level fields used by trip identity, classification and published metrics before replacing a month; historical optional fee fields remain nullable. Records source month, filename and timestamp, plus an append-only `audit.source_loads` entry with the source SHA-256, byte size, logical schema and absent optional fields in the same transaction. Failed schema checks, changed source bytes or failed audit writes preserve the previous rows and successful load history. Hashing before and after ingestion detects ordinary file changes; use immutable input files and a single loader. Older loads are not retroactively fingerprinted.
-- **Transformation:** an incremental dbt classifier compares load versions per month, including corrected versions with older timestamps. A changed model revision forces full reclassification of loaded history, preventing old rules from persisting behind unchanged source timestamps. The fact table has an enforced column/type contract and joins the zone lookup seed.
-- **Consumption:** marts summarize daily borough activity, hourly demand and data quality.
-- **Quality:** reconciliation includes output-only months as well as raw months, so stale valid or quarantined data cannot hide behind a raw-side join. Reconciliation, rejection-rate and coverage checks validate the candidate `build` schema. A downstream publication asset repeats those gates within its snapshot and independently reconciles every daily-borough/hourly reporting grain and metric against candidate facts, then copies the eight managed tables and publication metadata to `main` in one DuckDB transaction. CLI, UI and scheduled transform jobs use this same path.
+- **Transformation:** an incremental dbt classifier compares load versions per month, including corrected versions with older timestamps. Each run seeds that classifier into its own release schema so unchanged months can be reused; a changed model revision forces full reclassification of loaded history, preventing old rules from persisting behind unchanged source timestamps. The fact table has an enforced column/type contract and joins the zone lookup seed.
+- **Consumption:** marts summarize daily borough activity, hourly demand and data quality in the same run-specific release schema.
+- **Quality:** reconciliation includes output-only months as well as raw months, so stale valid or quarantined data cannot hide behind a raw-side join. Reconciliation, rejection-rate and coverage checks validate the candidate release schema. A downstream publication asset repeats those gates and independently reconciles every daily-borough/hourly reporting grain and metric against candidate facts, then switches the eight stable `main` relations to views over the release schema and updates version metadata in one DuckDB transaction. CLI, UI and scheduled transform jobs use this same path.
 
 ## Run the sample
 
@@ -106,8 +110,9 @@ For a full-data run, follow [the benchmark commands](BENCHMARKS.md#full-januaryo
 | Are invalid rows handled deliberately? | [Classification rules](../dbt/models/staging/stg_trips_classified.sql) and [quarantine model](../dbt/models/staging/trips_quarantine.sql) |
 | Does a failed check actually fail the CLI run? | [Quality checks](../taxi_platform/checks.py), [runner](../run_pipeline.py) and the poisoned-month test in [integration tests](../tests/test_pipeline.py) |
 | Can the results be reproduced? | [Benchmark runner](../scripts/benchmark.py), [measurement guide](BENCHMARKS.md), [CI workflow](../.github/workflows/ci.yml) and [Dockerfile](../Dockerfile) |
-| Can a failed candidate replace consumer tables? | [Transactional publisher](../taxi_platform/publication.py), [rollback/process-exit tests](../tests/test_publication.py) and poisoned-month integration test |
-| Can publication be faster without weakening recovery? | [Repeated full-data comparison and trade-offs](PUBLICATION_PERFORMANCE.md), [source-hashed measurements](../measurements/publication-order-2026-11-14.json) and reader-snapshot tests |
+| Can a failed candidate replace consumer tables? | [Transactional publisher](../taxi_platform/publication.py), [view-swap, rollback, retention and process-exit tests](../tests/test_publication.py) and poisoned-month integration test |
+| How fast is current release publication? | [Full-data before/after measurement](../measurements/publication-swap-2026-12-12.json), [after-run log](../measurements/publication-swap-2026-12-12.log) and reader-snapshot tests |
+| What did the earlier copy-order experiment measure? | [Historical repeated comparison and trade-offs](PUBLICATION_PERFORMANCE.md) and [source-hashed measurements](../measurements/publication-order-2026-11-14.json) |
 | Can missed or failed replays be detected and recovered? | [Operating contract, actual local history and alert receipts](OPERATING_HISTORY.md), [independent checker](../taxi_platform/operations.py), and [schedule coverage tests](../tests/test_replay_schedule.py) |
 | Can another engineer operate it? | [Runbook: failed checks, backfills and corrected files](RUNBOOK.md) |
 | Can a SQL rule change leave stale history? | [Model revision guard](../taxi_platform/revision.py), [plan/apply tests](../tests/test_change_plan.py) and [executed change exercise](CHANGE_MANAGEMENT.md) |
@@ -124,8 +129,9 @@ pytest -q tests/test_pipeline.py::test_poisoned_month_trips_the_quality_gate
 - DuckDB provides a credential-free local warehouse and fast CI. Warehouse-specific cloud deployment and tuning have not been demonstrated here.
 - Incremental classification operates at monthly partition level: a changed month is reprocessed as a whole. Fact and mart models are rebuilt by dbt.
 - Invalid records remain available in quarantine with their first rejection reason; they are not silently discarded.
-- Consumers read `main.*`; `raw` and `build` are working data and may contain a failed candidate. Publication replaces all managed consumer tables and their version metadata atomically. An exception or process death before commit leaves the previous publication intact.
-- This remains a single-writer local DuckDB warehouse, not a concurrent multi-process serving database. Readers needing one version across multiple queries must use a read transaction. Publication copies add storage and runtime overhead; it does not retain old table versions or provide a cloud serving layer.
+- Consumers keep reading the stable `main.*` names, now views over the active `release_<run_id>` schema. Each transform builds its candidate in an isolated schema. A successful transaction switches all eight views and version metadata together; failed candidates never replace the prior publication.
+- The publisher retains two release schemas total: the current release and its immediate predecessor. The `--rollback` command switches back to that predecessor and writes a rollback audit action. Older releases and failed candidate schemas are removed after a later successful publication.
+- This remains a single-writer local DuckDB warehouse, not a concurrent multi-process serving database. Readers needing one version across multiple queries must use a read transaction. The view switch itself is independent of table size; candidate validation still scans data and remains data-dependent. This is not a cloud serving layer.
 - CI uses the 30,000-row sample and retains its benchmark artifact for 14 days. The checked-in 31.6-million-row measurement is a separate full-data run.
 
 ## Cloud controls and serving recovery
