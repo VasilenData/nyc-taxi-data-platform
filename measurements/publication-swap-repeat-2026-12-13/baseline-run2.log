@@ -1,0 +1,311 @@
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:49 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.7s.
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.75s
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 43d516fc-cc1d-49e2-b30f-7d486ec74ea9 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:51 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.45s.
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.46s
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 1ee853af-eab4-4b4b-bc19-169eab8e0cb2 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:52 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.73s.
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.74s
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 30d5867b-705d-41bc-8cd6-2433ac6d5dbe - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:54 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.73s.
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.73s
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 24217388-b25a-404b-829f-bb0796298833 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:56 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.79s.
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.79s
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 3a944e26-68d2-41c3-8be1-83a936265880 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:12:58 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.7s.
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.7s
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 50a60e66-2cd0-4878-aedc-a8ddc47e3295 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:13:00 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 1.54s.
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 1.55s
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 44a76c37-36fc-4a46-b8b9-823de048c09d - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:13:01 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 651ms.
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 654ms
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 74e2a98c-6aa5-4de3-a3d8-a78742ae66b5 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:13:02 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 645ms.
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 648ms
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 7b6b9c87-0b8f-41b9-b23f-e70bf0a99a0e - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - RUN_START - Started execution of run for "load_latest_month".
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - RESOURCE_INIT_STARTED - Starting initialization of resources [io_manager].
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - RESOURCE_INIT_SUCCESS - Finished initialization of resources [io_manager].
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - STEP_START - Started execution of step "raw_trips".
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - ASSET_MATERIALIZATION - Materialized value raw_trips.
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - raw_trips - STEP_SUCCESS - Finished execution of step "raw_trips" in 675ms.
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 679ms
+2026-12-13 16:13:03 +0000 - dagster - DEBUG - load_latest_month - 568d13e8-9311-431d-af62-01b052173345 - 31191 - RUN_SUCCESS - Finished execution of run for "load_latest_month".
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - RUN_START - Started execution of run for "transform_and_check".
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - ENGINE_EVENT - Executing steps in process (pid: 31191)
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - RESOURCE_INIT_STARTED - Starting initialization of resources [dbt, io_manager].
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - RESOURCE_INIT_SUCCESS - Finished initialization of resources [dbt, io_manager].
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - LOGS_CAPTURED - Capturing logs for process (pid: 31191).
+2026-12-13 16:13:04 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_START - Started execution of step "taxi_dbt_assets".
+2026-12-13 16:13:04 +0000 - dagster - INFO - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Transformation signature d6031938e1ba689dc0b14c05e05a391b52710073344e47f5ea77ad489d1f78de; full_refresh=True
+2026-12-13 16:13:04 +0000 - dagster - INFO - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - A dbt subsetted execution is not being performed. Using the default dbt selection arguments `['--select', 'fqn:*']`.
+2026-12-13 16:13:06 +0000 - dagster - INFO - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Copying `<REPOSITORY>/dbt/target/partial_parse.msgpack` to `<REPOSITORY>/dbt/target/taxi_dbt_assets-c513e8f-e0c940d/partial_parse.msgpack` to take advantage of partial parsing.
+2026-12-13 16:13:06 +0000 - dagster - INFO - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Running dbt command: `dbt build --full-refresh --select fqn:*`.
+Running with dbt=1.12.8
+Registered adapter: duckdb=1.11.1
+Found 7 models, 22 data tests, 1 seed, 1 source, 515 macros, 1 unit test
+
+Concurrency: 4 threads (target='dev')
+
+1 of 31 START seed file build.taxi_zone_lookup ................................. [RUN]
+2 of 31 START test source_not_null_raw_trips__loaded_at ........................ [RUN]
+3 of 31 START test source_not_null_raw_trips__source_month ..................... [RUN]
+3 of 31 PASS source_not_null_raw_trips__source_month ........................... [PASS in 0.07s]
+2026-12-13 16:13:09 +0000 - dagster - WARNING - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Logging an `AssetObservation` instead of an `AssetCheckResult` for dbt test `source_not_null_raw_trips__source_month`.
+
+This test was not included in Dagster's asset check selection, and was likely executed due to dbt indirect selection.
+2026-12-13 16:13:09 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+2 of 31 PASS source_not_null_raw_trips__loaded_at .............................. [PASS in 0.08s]
+2026-12-13 16:13:09 +0000 - dagster - WARNING - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Logging an `AssetObservation` instead of an `AssetCheckResult` for dbt test `source_not_null_raw_trips__loaded_at`.
+
+This test was not included in Dagster's asset check selection, and was likely executed due to dbt indirect selection.
+2026-12-13 16:13:09 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+4 of 31 START unit_test stg_trips_classified::classification_picks_first_failed_rule  [RUN]
+1 of 31 OK loaded seed file build.taxi_zone_lookup ............................. [CREATE 265 in 0.15s]
+2026-12-13 16:13:09 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "taxi_zone_lookup" of type "Nothing". (Type check passed).
+2026-12-13 16:13:09 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value taxi_zone_lookup.
+4 of 31 PASS stg_trips_classified::classification_picks_first_failed_rule ...... [PASS in 0.14s]
+5 of 31 START sql incremental model build.stg_trips_classified ................. [RUN]
+5 of 31 OK created sql incremental model build.stg_trips_classified ............ [OK in 18.11s]
+2026-12-13 16:13:27 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "stg_trips_classified" of type "Nothing". (Type check passed).
+2026-12-13 16:13:27 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value stg_trips_classified.
+6 of 31 START test accepted_values_stg_trips_classified_reject_reason__missing_timestamp__non_positive_duration__implausible_duration__out_of_period__non_finite_value__bad_distance__bad_fare__unknown_zone__duplicate  [RUN]
+7 of 31 START test not_null_stg_trips_classified_trip_id ....................... [RUN]
+7 of 31 PASS not_null_stg_trips_classified_trip_id ............................. [PASS in 0.14s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "stg_trips_classified_not_null_stg_trips_classified_trip_id" of type "Any". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'not_null_stg_trips_classified_trip_id' on 'stg_trips_classified' passed.
+6 of 31 PASS accepted_values_stg_trips_classified_reject_reason__missing_timestamp__non_positive_duration__implausible_duration__out_of_period__non_finite_value__bad_distance__bad_fare__unknown_zone__duplicate  [PASS in 0.16s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "stg_trips_classified_accepted_values_stg_trips_classified_reject_reason__missing_timestamp__non_positive_duration__implausible_duration__out_of_period__non_finite_value__bad_distance__bad_fare__unknown_zone__duplicate" of type "Any". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_values_stg_trips_classified_reject_reason__missing_timestamp__non_positive_duration__implausible_duration__out_of_period__non_finite_value__bad_distance__bad_fare__unknown_zone__duplicate' on 'stg_trips_classified' passed.
+8 of 31 START sql view model build.stg_trips ................................... [RUN]
+9 of 31 START sql view model build.trips_quarantine ............................ [RUN]
+9 of 31 OK created sql view model build.trips_quarantine ....................... [OK in 0.04s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "trips_quarantine" of type "Nothing". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value trips_quarantine.
+8 of 31 OK created sql view model build.stg_trips .............................. [OK in 0.05s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "stg_trips" of type "Nothing". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value stg_trips.
+10 of 31 START sql table model build.fct_trips ................................. [RUN]
+11 of 31 START sql table model build.mart_data_quality ......................... [RUN]
+12 of 31 START test assert_raw_equals_valid_plus_rejected ...................... [RUN]
+12 of 31 PASS assert_raw_equals_valid_plus_rejected ............................ [PASS in 0.14s]
+2026-12-13 16:13:28 +0000 - dagster - WARNING - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Logging an `AssetObservation` instead of an `AssetCheckResult` for dbt test `assert_raw_equals_valid_plus_rejected`.
+
+`assert_raw_equals_valid_plus_rejected` is a singular test with multiple dependencies. Configure an asset key in the test's dbt meta to load it as an asset check.
+
+This test was not included in Dagster's asset check selection, and was likely executed due to dbt indirect selection.
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+11 of 31 OK created sql table model build.mart_data_quality .................... [OK in 0.17s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_data_quality" of type "Nothing". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value mart_data_quality.
+13 of 31 START test accepted_range_mart_data_quality_raw_rows__1 ............... [RUN]
+13 of 31 PASS accepted_range_mart_data_quality_raw_rows__1 ..................... [PASS in 0.10s]
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_data_quality_accepted_range_mart_data_quality_raw_rows__1" of type "Any". (Type check passed).
+2026-12-13 16:13:28 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_mart_data_quality_raw_rows__1' on 'mart_data_quality' passed.
+10 of 31 OK created sql table model build.fct_trips ............................ [OK in 3.21s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips" of type "Nothing". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value fct_trips.
+14 of 31 START test accepted_range_fct_trips_distance_miles__False__200__0 ..... [RUN]
+15 of 31 START test accepted_range_fct_trips_duration_min__False__360__0 ....... [RUN]
+16 of 31 START test accepted_range_fct_trips_fare_amount__0 .................... [RUN]
+17 of 31 START test accepted_range_fct_trips_pickup_dow__7__1 .................. [RUN]
+16 of 31 PASS accepted_range_fct_trips_fare_amount__0 .......................... [PASS in 0.05s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_fare_amount__0" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_fare_amount__0' on 'fct_trips' passed.
+18 of 31 START test accepted_range_fct_trips_pickup_hour__23__0 ................ [RUN]
+14 of 31 PASS accepted_range_fct_trips_distance_miles__False__200__0 ........... [PASS in 0.07s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_distance_miles__False__200__0" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_distance_miles__False__200__0' on 'fct_trips' passed.
+19 of 31 START test accepted_range_fct_trips_total_amount__False__0 ............ [RUN]
+15 of 31 PASS accepted_range_fct_trips_duration_min__False__360__0 ............. [PASS in 0.08s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_duration_min__False__360__0" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_duration_min__False__360__0' on 'fct_trips' passed.
+20 of 31 START test assert_fact_matches_valid .................................. [RUN]
+17 of 31 PASS accepted_range_fct_trips_pickup_dow__7__1 ........................ [PASS in 0.09s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_pickup_dow__7__1" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_pickup_dow__7__1' on 'fct_trips' passed.
+21 of 31 START test assert_trip_id_unique_per_month ............................ [RUN]
+18 of 31 PASS accepted_range_fct_trips_pickup_hour__23__0 ...................... [PASS in 0.05s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_pickup_hour__23__0" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_pickup_hour__23__0' on 'fct_trips' passed.
+22 of 31 START test not_null_fct_trips_pickup_at ............................... [RUN]
+19 of 31 PASS accepted_range_fct_trips_total_amount__False__0 .................. [PASS in 0.05s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_accepted_range_fct_trips_total_amount__False__0" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_fct_trips_total_amount__False__0' on 'fct_trips' passed.
+23 of 31 START test not_null_fct_trips_source_month ............................ [RUN]
+20 of 31 PASS assert_fact_matches_valid ........................................ [PASS in 0.06s]
+2026-12-13 16:13:31 +0000 - dagster - WARNING - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Logging an `AssetObservation` instead of an `AssetCheckResult` for dbt test `assert_fact_matches_valid`.
+
+`assert_fact_matches_valid` is a singular test with multiple dependencies. Configure an asset key in the test's dbt meta to load it as an asset check.
+
+This test was not included in Dagster's asset check selection, and was likely executed due to dbt indirect selection.
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_OBSERVATION - DagsterEventType.ASSET_OBSERVATION for step taxi_dbt_assets
+24 of 31 START test not_null_fct_trips_trip_id ................................. [RUN]
+22 of 31 PASS not_null_fct_trips_pickup_at ..................................... [PASS in 0.04s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_not_null_fct_trips_pickup_at" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'not_null_fct_trips_pickup_at' on 'fct_trips' passed.
+25 of 31 START test relationships_fct_trips_dropoff_zone_id__LocationID__ref_taxi_zone_lookup_  [RUN]
+23 of 31 PASS not_null_fct_trips_source_month .................................. [PASS in 0.07s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_not_null_fct_trips_source_month" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'not_null_fct_trips_source_month' on 'fct_trips' passed.
+26 of 31 START test relationships_fct_trips_pickup_zone_id__LocationID__ref_taxi_zone_lookup_  [RUN]
+24 of 31 PASS not_null_fct_trips_trip_id ....................................... [PASS in 0.08s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_not_null_fct_trips_trip_id" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'not_null_fct_trips_trip_id' on 'fct_trips' passed.
+26 of 31 PASS relationships_fct_trips_pickup_zone_id__LocationID__ref_taxi_zone_lookup_  [PASS in 0.20s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_relationships_fct_trips_pickup_zone_id__LocationID__ref_taxi_zone_lookup_" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'relationships_fct_trips_pickup_zone_id__LocationID__ref_taxi_zone_lookup_' on 'fct_trips' passed.
+25 of 31 PASS relationships_fct_trips_dropoff_zone_id__LocationID__ref_taxi_zone_lookup_  [PASS in 0.25s]
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_relationships_fct_trips_dropoff_zone_id__LocationID__ref_taxi_zone_lookup_" of type "Any". (Type check passed).
+2026-12-13 16:13:31 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'relationships_fct_trips_dropoff_zone_id__LocationID__ref_taxi_zone_lookup_' on 'fct_trips' passed.
+21 of 31 PASS assert_trip_id_unique_per_month .................................. [PASS in 1.70s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "fct_trips_assert_trip_id_unique_per_month" of type "Any". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'assert_trip_id_unique_per_month' on 'fct_trips' passed.
+27 of 31 START sql table model build.mart_daily_borough ........................ [RUN]
+28 of 31 START sql table model build.mart_hourly_demand ........................ [RUN]
+28 of 31 OK created sql table model build.mart_hourly_demand ................... [OK in 0.15s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_hourly_demand" of type "Nothing". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value mart_hourly_demand.
+29 of 31 START test accepted_range_mart_hourly_demand_trips__1 ................. [RUN]
+29 of 31 PASS accepted_range_mart_hourly_demand_trips__1 ....................... [PASS in 0.09s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_hourly_demand_accepted_range_mart_hourly_demand_trips__1" of type "Any". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_mart_hourly_demand_trips__1' on 'mart_hourly_demand' passed.
+27 of 31 OK created sql table model build.mart_daily_borough ................... [OK in 0.25s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_daily_borough" of type "Nothing". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_MATERIALIZATION - Materialized value mart_daily_borough.
+30 of 31 START test accepted_range_mart_daily_borough_trips__1 ................. [RUN]
+31 of 31 START test not_null_mart_daily_borough_pickup_date .................... [RUN]
+30 of 31 PASS accepted_range_mart_daily_borough_trips__1 ....................... [PASS in 0.03s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_daily_borough_accepted_range_mart_daily_borough_trips__1" of type "Any". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'accepted_range_mart_daily_borough_trips__1' on 'mart_daily_borough' passed.
+31 of 31 PASS not_null_mart_daily_borough_pickup_date .......................... [PASS in 0.03s]
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_OUTPUT - Yielded output "mart_daily_borough_not_null_mart_daily_borough_pickup_date" of type "Any". (Type check passed).
+2026-12-13 16:13:33 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - ASSET_CHECK_EVALUATION - Asset check 'not_null_mart_daily_borough_pickup_date' on 'mart_daily_borough' passed.
+
+Finished running 1 incremental model, 1 seed, 4 table models, 22 data tests, 1 unit test, 2 view models in 0 hours 0 minutes and 24.14 seconds (24.14s).
+
+Completed successfully
+
+Done. PASS=31 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=31
+2026-12-13 16:13:34 +0000 - dagster - INFO - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - taxi_dbt_assets - Finished dbt command: `dbt build --full-refresh --select fqn:*`.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - taxi_dbt_assets - STEP_SUCCESS - Finished execution of step "taxi_dbt_assets" in 29.94s.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_coverage - STEP_START - Started execution of step "fct_trips_coverage".
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_coverage - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_coverage - ASSET_CHECK_EVALUATION - Asset check 'coverage' on 'fct_trips' passed.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_coverage - STEP_SUCCESS - Finished execution of step "fct_trips_coverage" in 135ms.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reconciliation - STEP_START - Started execution of step "fct_trips_reconciliation".
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reconciliation - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reconciliation - ASSET_CHECK_EVALUATION - Asset check 'reconciliation' on 'fct_trips' passed.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reconciliation - STEP_SUCCESS - Finished execution of step "fct_trips_reconciliation" in 115ms.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reject_rate - STEP_START - Started execution of step "fct_trips_reject_rate".
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reject_rate - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reject_rate - ASSET_CHECK_EVALUATION - Asset check 'reject_rate' on 'fct_trips' passed.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - fct_trips_reject_rate - STEP_SUCCESS - Finished execution of step "fct_trips_reject_rate" in 110ms.
+2026-12-13 16:13:34 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - published_warehouse - STEP_START - Started execution of step "published_warehouse".
+2026-12-13 16:13:46 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - published_warehouse - STEP_OUTPUT - Yielded output "result" of type "Any". (Type check passed).
+2026-12-13 16:13:46 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - published_warehouse - ASSET_MATERIALIZATION - Materialized value published_warehouse.
+2026-12-13 16:13:46 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - published_warehouse - STEP_SUCCESS - Finished execution of step "published_warehouse" in 12.15s.
+2026-12-13 16:13:46 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - ENGINE_EVENT - Finished steps in process (pid: 31191) in 42.47s
+2026-12-13 16:13:46 +0000 - dagster - DEBUG - transform_and_check - c513e8fa-36a5-44a9-bc07-593f57dc0fb8 - 31191 - RUN_SUCCESS - Finished execution of run for "transform_and_check".
+check not_null_stg_trips_classified_trip_id            PASS
+check accepted_values_stg_trips_classified_reject_reas PASS
+check accepted_range_mart_data_quality_raw_rows__1     PASS
+check accepted_range_fct_trips_fare_amount__0          PASS
+check accepted_range_fct_trips_distance_miles__False__ PASS
+check accepted_range_fct_trips_duration_min__False__36 PASS
+check accepted_range_fct_trips_pickup_dow__7__1        PASS
+check accepted_range_fct_trips_pickup_hour__23__0      PASS
+check accepted_range_fct_trips_total_amount__False__0  PASS
+check not_null_fct_trips_pickup_at                     PASS
+check not_null_fct_trips_source_month                  PASS
+check not_null_fct_trips_trip_id                       PASS
+check relationships_fct_trips_pickup_zone_id__Location PASS
+check relationships_fct_trips_dropoff_zone_id__Locatio PASS
+check assert_trip_id_unique_per_month                  PASS
+check accepted_range_mart_hourly_demand_trips__1       PASS
+check accepted_range_mart_daily_borough_trips__1       PASS
+check not_null_mart_daily_borough_pickup_date          PASS
+check coverage                                         PASS
+check reconciliation                                   PASS
+check reject_rate                                      PASS
+publication {"copy_seconds": 10.903566, "fact_rows": 30694510, "publication_seconds": 11.311065, "tables": 8, "validation_seconds": 0.29445, "version": "52a9332a-aed1-4e4d-becf-6e377a1ff773"}
