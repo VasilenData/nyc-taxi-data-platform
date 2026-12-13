@@ -12,7 +12,7 @@
 
 - **31,593,944 rows** (TLC, Jan to Oct 2023): 30,694,510 valid facts plus 899,434 quarantined rows reconcile exactly ([run](measurements/full-quality-2026-11-15.json)).
 - **A failed candidate changes nothing.** An exception or process death before commit leaves all nine consumer relations intact ([tests](tests/test_publication.py)).
-- **Publication from 16.9 s to 0.48 s.** One transaction repoints eight views (5 ms) instead of copying tables. Full pipeline 89.1 s to 72.4 s, one local run each ([measurement](measurements/publication-swap-2026-12-12.json)).
+- **Publication from 11.4 s to 0.35 s** (median of 3 runs each). One transaction repoints eight views (about 4 ms) instead of copying tables. Full pipeline 68.1 s to 52.6 s, faster in all 3 before/after pairs ([measurements](measurements/publication-swap-repeat-2026-12-13/)).
 - **30-day scheduled replay:** all 24 replays to Dec 10 completed, but GitHub launched them a median 8.7 h late, so 23 of 24 missed the 3-hour freshness check. The monitor caught scheduler lag ([analysis](docs/OPERATING_HISTORY.md)).
 
 ```mermaid
