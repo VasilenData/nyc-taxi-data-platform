@@ -1,4 +1,5 @@
 """Real fresh-user path, immutable failure boundary and independent SQL oracles."""
+
 import csv
 import json
 import os
@@ -23,10 +24,22 @@ def sample_workspace(tmp_path_factory):
     decoy = tmp_path_factory.mktemp("decoy")
     sentinel = decoy / "warehouse.duckdb"
     sentinel.write_bytes(b"never replace a user warehouse")
-    env = {**os.environ, "TAXI_DB": str(sentinel), "TAXI_DATA_DIR": str(decoy),
-           "TAXI_DBT_DIR": str(decoy), "TAXI_MAX_REJECT_RATE": "invalid", "TAXI_DUCKDB_MEMORY_LIMIT": "invalid"}
-    process = subprocess.run([sys.executable, "-m", "taxi_platform.sample", "--output", str(directory)],
-                             cwd=ROOT, env=env, capture_output=True, text=True, timeout=900)
+    env = {
+        **os.environ,
+        "TAXI_DB": str(sentinel),
+        "TAXI_DATA_DIR": str(decoy),
+        "TAXI_DBT_DIR": str(decoy),
+        "TAXI_MAX_REJECT_RATE": "invalid",
+        "TAXI_DUCKDB_MEMORY_LIMIT": "invalid",
+    }
+    process = subprocess.run(
+        [sys.executable, "-m", "taxi_platform.sample", "--output", str(directory)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=900,
+    )
     assert process.returncode == 0, process.stderr
     assert sentinel.read_bytes() == b"never replace a user warehouse"
     return directory
@@ -34,8 +47,13 @@ def sample_workspace(tmp_path_factory):
 
 def test_repeat_starter_preserves_one_queryable_snapshot(sample_workspace):
     before = {p.name: sha256(p) for p in sample_workspace.iterdir() if p.is_file()}
-    process = subprocess.run([sys.executable, "-m", "taxi_platform.sample", "--output", str(sample_workspace)],
-                             cwd=ROOT, capture_output=True, text=True, timeout=90)
+    process = subprocess.run(
+        [sys.executable, "-m", "taxi_platform.sample", "--output", str(sample_workspace)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
     assert process.returncode == 0, process.stderr
     assert '"reused": true' in process.stdout
     assert before == {p.name: sha256(p) for p in sample_workspace.iterdir() if p.is_file()}
@@ -46,8 +64,13 @@ def test_repeat_starter_preserves_one_queryable_snapshot(sample_workspace):
 
 def test_recipe_outputs_are_useful_read_only_csv(sample_workspace):
     for recipe in ("boroughs", "quality"):
-        process = subprocess.run([sys.executable, "-m", "taxi_platform.query", recipe, "--workspace", str(sample_workspace)],
-                                 cwd=ROOT, capture_output=True, text=True, timeout=30)
+        process = subprocess.run(
+            [sys.executable, "-m", "taxi_platform.query", recipe, "--workspace", str(sample_workspace)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
         assert process.returncode == 0, process.stderr
         rows = list(csv.DictReader(process.stdout.splitlines()))
         assert rows
@@ -63,16 +86,26 @@ def test_all_formats_match_independent_fact_sql(sample_workspace):
         expected = con.execute("""select pickup_date::varchar, coalesce(pickup_borough, 'Unknown'),
             count(*), sum(cast(total_amount as decimal(18,2))) * 100
             from main.fct_trips group by 1,2 order by 1,2""").fetchall()
-        actual = con.execute("select * from read_parquet(?) order by 1,2", [str(package / "daily-borough.parquet")]).fetchall()
+        actual = con.execute(
+            "select * from read_parquet(?) order by 1,2", [str(package / "daily-borough.parquet")]
+        ).fetchall()
         assert actual == expected
         oracle = con.execute("""select count(*), sum(cast(total_amount as decimal(18,2))) * 100 from main.fct_trips
             where pickup_date between date '2023-01-01' and date '2023-01-31' and pickup_borough = 'Manhattan'""").fetchone()
-    rows = [r for r in data["rows"] if "2023-01-01" <= r["pickup_date"] <= "2023-01-31" and r["pickup_borough"] == "Manhattan"]
+    rows = [
+        r
+        for r in data["rows"]
+        if "2023-01-01" <= r["pickup_date"] <= "2023-01-31" and r["pickup_borough"] == "Manhattan"
+    ]
     assert (sum(r["trips"] for r in rows), sum(r["total_amount_cents"] for r in rows)) == oracle
     with (package / "daily-borough.csv").open(newline="", encoding="utf-8") as stream:
         csv_rows = list(csv.DictReader(stream))
-    assert [(r["pickup_date"], r["pickup_borough"], int(r["trips"]), int(r["total_amount_cents"])) for r in csv_rows] == expected
-    assert [(r["pickup_date"], r["pickup_borough"], r["trips"], r["total_amount_cents"]) for r in data["rows"]] == expected
+    assert [
+        (r["pickup_date"], r["pickup_borough"], int(r["trips"]), int(r["total_amount_cents"])) for r in csv_rows
+    ] == expected
+    assert [
+        (r["pickup_date"], r["pickup_borough"], r["trips"], r["total_amount_cents"]) for r in data["rows"]
+    ] == expected
 
 
 def test_exact_source_model_release_identity(sample_workspace):
@@ -91,16 +124,22 @@ def test_missing_and_changed_inputs_identify_offending_file(tmp_path):
         analyst.check_inputs(tmp_path)
 
 
-@pytest.mark.parametrize("damage,match", [
-    ("update main.mart_daily_borough set revenue = revenue + 1", "grain/metric mismatch"),
-    ("update audit.source_loads set source_sha256 = 'changed'", "bundled.*inputs"),
-])
+@pytest.mark.parametrize(
+    "damage,match",
+    [
+        ("update release.mart_daily_borough set revenue = revenue + 1", "grain/metric mismatch"),
+        ("update audit.source_loads set source_sha256 = 'changed'", "bundled.*inputs"),
+    ],
+)
 def test_refused_release_preserves_previous_complete_package(sample_workspace, tmp_path, damage, match):
     previous = sample_workspace / "analyst"
     before = {p.name: sha256(p) for p in previous.iterdir()}
     database = tmp_path / "bad.duckdb"
     shutil.copy2(sample_workspace / "warehouse.duckdb", database)
     with duckdb.connect(str(database)) as con:
+        if damage.startswith("update release."):
+            schema = con.execute("select release_schema from main.publication").fetchone()[0]
+            damage = damage.replace("release.", f'"{schema}".', 1)
         con.execute(damage)
     with pytest.raises(ValueError, match=match):
         analyst.export_analyst(database, tmp_path / "candidate")
@@ -141,12 +180,22 @@ def test_existing_unrelated_output_and_missing_warehouse_have_actionable_errors(
     result = tmp_path / "existing"
     result.mkdir()
     (result / "important.txt").write_text("keep")
-    process = subprocess.run([sys.executable, "-m", "taxi_platform.sample", "--output", str(result)],
-                             cwd=ROOT, capture_output=True, text=True, timeout=30)
+    process = subprocess.run(
+        [sys.executable, "-m", "taxi_platform.sample", "--output", str(result)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert process.returncode != 0 and "choose a new" in process.stderr
     assert (result / "important.txt").read_text() == "keep"
-    process = subprocess.run([sys.executable, "-m", "taxi_platform.query", "quality", "--workspace", str(result)],
-                             cwd=ROOT, capture_output=True, text=True, timeout=30)
+    process = subprocess.run(
+        [sys.executable, "-m", "taxi_platform.query", "quality", "--workspace", str(result)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert process.returncode != 0 and "run python -m taxi_platform.sample" in process.stderr
 
 
@@ -162,8 +211,13 @@ def test_corrupt_starter_receipt_refuses_reuse_without_replacing_outputs(sample_
         del receipt["release_id"]
     path.write_text(json.dumps(receipt))
     before = {p.name: sha256(p) for p in destination.iterdir() if p.is_file()}
-    process = subprocess.run([sys.executable, "-m", "taxi_platform.sample", "--output", str(destination)],
-                             cwd=ROOT, capture_output=True, text=True, timeout=30)
+    process = subprocess.run(
+        [sys.executable, "-m", "taxi_platform.sample", "--output", str(destination)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert process.returncode != 0
     assert "identity" in process.stderr or "Incomplete sample receipt" in process.stderr
     assert "Traceback" not in process.stderr
