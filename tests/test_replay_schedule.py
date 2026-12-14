@@ -17,8 +17,8 @@ CONFIG = {"start_date_utc": "2026-11-15", "end_date_utc": "2026-11-16", "due_tim
 NOW = datetime(2026, 11, 16, 7, tzinfo=timezone.utc)
 
 
-def run(id=1, day=15, conclusion="success", finished="04:00:00"):
-    return {"id": id, "created_at_utc": f"2026-11-{day}T03:20:00Z", "status": "completed",
+def run(id=1, day=15, conclusion="success", finished="04:00:00", created="03:20:00"):
+    return {"id": id, "created_at_utc": f"2026-11-{day}T{created}Z", "status": "completed",
             "conclusion": conclusion, "completed_at_utc": f"2026-11-{day}T{finished}Z"}
 
 
@@ -35,6 +35,40 @@ def test_expected_days_exist_even_when_worker_never_created_plans():
 ])
 def test_failure_lateness_and_ambiguous_duplicates_are_not_success(observed, state):
     assert monitor.assess_schedule(CONFIG, observed, NOW)["slots"][0]["state"] == state
+
+
+def test_late_creation_with_a_quick_run_is_attributed_to_the_scheduler():
+    report = monitor.assess_schedule(CONFIG, [run(created="15:00:00", finished="15:01:00")], NOW)
+    slot = report["slots"][0]
+    assert slot["state"] == "scheduler_delayed" and slot["completed"]
+    assert slot["launch_delay_hours"] == [11.72]
+    assert report["scheduler_delayed_slots"] == 1
+    assert report["failed_or_overdue_slots"] == 1  # the 16 November slot is still missing
+
+
+@pytest.mark.parametrize("observed,state", [
+    ([run(created="15:00:00", finished="15:30:00")], "late_completion"),
+    ([run(created="15:00:00", finished="15:01:00", conclusion="failure")], "scheduled_run_failed"),
+])
+def test_late_creation_does_not_excuse_a_slow_or_failed_run(observed, state):
+    assert monitor.assess_schedule(CONFIG, observed, NOW)["slots"][0]["state"] == state
+
+
+def test_scheduler_delays_alone_warn_and_still_deliver_notices(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(monitor, "utcnow", lambda: NOW)
+    delayed = [run(created="15:00:00", finished="15:01:00"),
+               run(id=2, day=16, created="06:40:00", finished="06:41:00")]
+    monkeypatch.setattr(monitor, "github_history", lambda config: delayed)
+    assert monitor.monitor(CONFIG, tmp_path / "check") == 0
+    assert capsys.readouterr().out.count("::warning title=Scheduler delay::") == 2
+    assert len(read_json(tmp_path / "check/report.json")["deliveries"]) == 2
+    monkeypatch.setattr(monitor, "github_history", lambda config: delayed[:1])
+    assert monitor.monitor(CONFIG, tmp_path / "missing") == 1
+
+
+def test_run_budget_matches_the_replay_workflow_timeout():
+    workflow = (monitor.ROOT / ".github/workflows/operating-replay.yml").read_text()
+    assert f"timeout-minutes: {monitor.RUN_BUDGET_SECONDS // 60}" in workflow
 
 
 def test_future_dates_are_not_manufactured_as_operating_history():
