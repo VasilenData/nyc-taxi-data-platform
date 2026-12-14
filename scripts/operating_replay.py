@@ -479,6 +479,9 @@ def main():
     if args.command == "check":
         report = check_and_deliver(args.history, args.database, args.check_id)
         print(json.dumps(report))
+        for slot in report["slots"]:
+            if slot["state"] in report.get("warning_states", ()):
+                print(f"::warning title=Scheduler delay::{slot['slot_id']}: {slot['detail']}")
         return 2 if report["failed_or_overdue_slots"] else 0
     previous_plan = args.history / "plans" / f"{identifier(args.slot_id)}.json"
     due = args.due_at or (read_json(previous_plan)["due_at_utc"] if previous_plan.exists() else utcnow().isoformat())

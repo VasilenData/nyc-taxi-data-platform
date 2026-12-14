@@ -29,6 +29,11 @@ REQUIRED_STEPS = {"Replay the bundled historical sample",
 HTTP_ATTEMPTS = 3
 HTTP_RETRY_BUDGET_SECONDS = 30
 HTTP_REQUEST_TIMEOUT_SECONDS = 8
+# Same bound as `timeout-minutes: 12` in operating-replay.yml; a run that finishes within it
+# after a late launch missed the deadline because of when GitHub created it.
+RUN_BUDGET_SECONDS = 12 * 60
+OK_STATES = {"healthy", "awaiting_run", "running"}
+WARNING_STATES = {"scheduler_delayed"}
 
 
 def slots(config):
@@ -178,16 +183,25 @@ def assess_schedule(config, observed, now):
             if run["status"] == "completed" and run["conclusion"] != "success":
                 state = "scheduled_run_failed"
             elif run["status"] == "completed":
-                state = "healthy" if timestamp(run["completed_at_utc"]) <= deadline else "late_completion"
+                finished, created = timestamp(run["completed_at_utc"]), timestamp(run["created_at_utc"])
+                if finished <= deadline:
+                    state = "healthy"
+                elif (finished - created).total_seconds() <= RUN_BUDGET_SECONDS:
+                    state = "scheduler_delayed"
+                else:
+                    state = "late_completion"
             else:
                 state = "scheduled_run_overdue" if now > deadline else "running"
         result.append({"slot_id": due.date().isoformat(), "due_at_utc": due.isoformat(),
                        "deadline_utc": deadline.isoformat(), "state": state,
                        "run_ids": [row["id"] for row in matches],
+                       "launch_delay_hours": [round((timestamp(row["created_at_utc"]) - due).total_seconds() / 3600, 2)
+                                              for row in matches],
                        "completed": len(matches) == 1 and matches[0]["status"] == "completed" and matches[0]["conclusion"] == "success"})
-    failed = [row for row in result if row["state"] not in {"healthy", "awaiting_run", "running"}]
+    failed = [row for row in result if row["state"] not in OK_STATES | WARNING_STATES]
     return {"checked_at_utc": now.isoformat(), "expected_slots": len(result),
             "completed_slots": sum(row["completed"] for row in result), "failed_or_overdue_slots": len(failed),
+            "scheduler_delayed_slots": sum(row["state"] in WARNING_STATES for row in result),
             "slots": result, "observed_runs": observed,
             "scope": "GitHub scheduled-workflow completion windows, not direct warehouse or artifact-content verification",
             "scheduler_independence": "Separate workflow; shared GitHub scheduler and control plane"}
@@ -205,9 +219,10 @@ def monitor(config, output):
                   "completed_slots": None, "failed_or_overdue_slots": None,
                   "slots": [{"slot_id": "monitor", "state": "monitor_unavailable", "run_ids": []}],
                   "error_type": type(error).__name__, "scope": "Unknown coverage; monitor did not obtain complete run evidence"}
-    deliveries = []
+    deliveries, failing = [], 0
     for slot in report["slots"]:
-        if slot["state"] not in {"healthy", "awaiting_run", "running"}:
+        if slot["state"] not in OK_STATES:
+            failing += slot["state"] not in WARNING_STATES
             deliveries.append(local_delivery(output, {"slot_id": slot["slot_id"], "attempt_id": "schedule-check",
                                "state": slot["state"], "observed_at_utc": report["checked_at_utc"],
                                "detail": "Inspect the committed schedule and observed workflow history; no outbound email configured"}))
@@ -215,7 +230,11 @@ def monitor(config, output):
     immutable_json(output / "report.json", report)
     print(json.dumps({"expected_slots": report["expected_slots"], "completed_slots": report["completed_slots"],
                       "local_alerts": len(deliveries), "scope": report["scope"]}))
-    return 1 if deliveries else 0
+    for slot in report["slots"]:
+        if slot["state"] in WARNING_STATES:
+            print(f"::warning title=Scheduler delay::{slot['slot_id']}: GitHub created the run "
+                  f"{max(slot['launch_delay_hours']):.1f} h after its due time; the run itself met its 12-minute budget")
+    return 1 if failing else 0
 
 
 def main():

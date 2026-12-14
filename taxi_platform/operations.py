@@ -171,12 +171,18 @@ def assess(history, database, *, observed_at=None):
                     state = result["classification"] if result["status"] != "success" else "healthy"
                     detail = result.get("detail", "A complete publication was observed")
                     if result["status"] == "success":
-                        if timestamp(result["finished_at_utc"]) > due + timedelta(seconds=plan["freshness_budget_seconds"]):
-                            state, detail = "late_publication", "Publication completed after the slot freshness deadline"
-                        elif result["ingestion_elapsed_seconds"] > plan["ingestion_budget_seconds"]:
+                        # Pipeline-owned budgets are judged first. A freshness miss after every
+                        # budget was met can only come from a late start, so it is attributed to
+                        # the trigger: still recorded and delivered, but not a pipeline failure.
+                        if result["ingestion_elapsed_seconds"] > plan["ingestion_budget_seconds"]:
                             state, detail = "late_ingestion", "Ingestion exceeded its elapsed-time budget"
                         elif result["elapsed_seconds"] > plan["publication_budget_seconds"]:
                             state, detail = "late_publication", "Publication exceeded its elapsed-time budget"
+                        elif timestamp(result["finished_at_utc"]) > due + timedelta(seconds=plan["freshness_budget_seconds"]):
+                            launch_delay_hours = (started - due).total_seconds() / 3600
+                            state = "scheduler_delayed"
+                            detail = (f"Freshness deadline missed: the attempt started {launch_delay_hours:.1f} h after "
+                                      "its due time, then met every ingestion and publication budget")
                 elif ingestion and ingestion.get("status") == "failed":
                     state, detail = "ingestion_failed", "Ingestion failure recorded before supervisor stopped"
                 elif publication and publication.get("status") == "failed":
@@ -207,14 +213,16 @@ def assess(history, database, *, observed_at=None):
     bad = {"missing_run", "ingestion_overdue", "publication_overdue", "ingestion_failed",
            "transformation_failed", "publication_refused", "publication_failed", "process_timeout",
            "late_ingestion", "late_publication", "consumer_drift", "warehouse_unavailable"}
+    warnings = {"scheduler_delayed"}
     completed_at = now if observed_at is not None else utcnow()
     return {"check_started_at_utc": now.isoformat(), "checked_at_utc": completed_at.isoformat(),
             "expected_slots": sum(s["expected"] for s in slots),
             "completed_slots": sum(s["completed"] and s["expected"] for s in slots),
             "ever_completed_slots": sum(s["ever_completed"] and s["expected"] for s in slots),
             "failed_or_overdue_slots": sum(s["state"] in bad for s in slots),
+            "scheduler_delayed_slots": sum(s["state"] in warnings for s in slots),
             "warehouse_matches_latest_success": warehouse_matches,
-            "slots": slots, "unhealthy_states": sorted(bad),
+            "slots": slots, "unhealthy_states": sorted(bad), "warning_states": sorted(warnings),
             "scope": "Local historical replay; checker opens the warehouse read-only; freshness means replay completion, not recent taxi events"}
 
 
@@ -231,7 +239,7 @@ def check_and_deliver(history, database, check_id=None):
     open_alerts = {key: alert for key, alert in existing.items()
                    if key not in resolved and alert["state"] != "recovered"}
     for slot in report["slots"]:
-        unhealthy = slot["state"] in report["unhealthy_states"]
+        unhealthy = slot["state"] in report["unhealthy_states"] or slot["state"] in report["warning_states"]
         slot_alerts = {key: alert for key, alert in open_alerts.items() if alert["slot_id"] == slot["slot_id"]}
         duplicate = next((alert for alert in slot_alerts.values()
                           if alert["attempt_id"] == slot["attempt_id"] and alert["state"] == slot["state"]), None)
