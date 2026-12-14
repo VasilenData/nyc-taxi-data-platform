@@ -18,7 +18,7 @@ from taxi_platform.publication import publish
 NOW = datetime(2026, 1, 10, 12, tzinfo=timezone.utc)
 
 
-def record(history, slot, attempt, seconds, snapshot, status="success"):
+def record(history, slot, attempt, seconds, snapshot, status="success", elapsed=1, ingestion=0.1):
     directory = history / "attempts" / slot / attempt
     started = (NOW - timedelta(seconds=seconds)).isoformat()
     ops.immutable_json(directory / "started.json", {"slot_id": slot, "attempt_id": attempt, "started_at_utc": started})
@@ -29,8 +29,8 @@ def record(history, slot, attempt, seconds, snapshot, status="success"):
         "finished_at_utc": (NOW - timedelta(seconds=seconds - 1)).isoformat(),
         "status": status,
         "classification": "completed" if status == "success" else "publication_refused",
-        "elapsed_seconds": 1,
-        "ingestion_elapsed_seconds": 0.1,
+        "elapsed_seconds": elapsed,
+        "ingestion_elapsed_seconds": ingestion,
         "published": snapshot if status == "success" else None,
     }
     ops.immutable_json(directory / "result.json", result)
@@ -95,6 +95,42 @@ def test_latest_failure_is_not_hidden_by_previous_success(history):
     assert report["ever_completed_slots"] == 1
     assert report["warehouse_matches_latest_success"]
     assert report["slots"][0]["state"] == "publication_refused"
+
+
+def test_late_launch_that_meets_every_budget_is_a_recorded_scheduler_warning(history):
+    root, database, snapshot = history
+    ops.plan_slot(root, "late-launch", (NOW - timedelta(hours=5)).isoformat())
+    record(root, "late-launch", "first", 60, snapshot)
+    report = ops.assess(root, database, observed_at=NOW)
+    late = next(slot for slot in report["slots"] if slot["slot_id"] == "late-launch")
+    assert late["state"] == "scheduler_delayed" and late["completed"]
+    assert "started 5.0 h after its due time" in late["detail"]
+    assert report["failed_or_overdue_slots"] == 0
+    assert report["scheduler_delayed_slots"] == 1
+
+
+@pytest.mark.parametrize("elapsed,ingestion,state", [(400, 0.1, "late_publication"), (30, 90, "late_ingestion")])
+def test_late_launch_does_not_excuse_a_pipeline_budget_overrun(history, elapsed, ingestion, state):
+    root, database, snapshot = history
+    ops.plan_slot(root, "late-and-slow", (NOW - timedelta(hours=5)).isoformat())
+    record(root, "late-and-slow", "first", 60, snapshot, elapsed=elapsed, ingestion=ingestion)
+    report = ops.assess(root, database, observed_at=NOW)
+    assert next(slot for slot in report["slots"] if slot["slot_id"] == "late-and-slow")["state"] == state
+    assert report["failed_or_overdue_slots"] == 1
+    assert report["scheduler_delayed_slots"] == 0
+
+
+def test_scheduler_warning_is_delivered_but_check_exits_cleanly(history, monkeypatch, capsys):
+    root, database, snapshot = history
+    ops.plan_slot(root, "late-launch", (NOW - timedelta(hours=5)).isoformat())
+    record(root, "late-launch", "first", 60, snapshot)
+    monkeypatch.setattr("sys.argv", ["operating_replay.py", "check", "--history", str(root),
+                                     "--database", str(database), "--check-id", "after-replay"])
+    assert replay.main() == 0
+    assert "::warning title=Scheduler delay::late-launch: Freshness deadline missed" in capsys.readouterr().out
+    report = ops.read_json(root / "checks/after-replay.json")
+    assert [alert["state"] for alert in map(ops.read_json, (root / "inbox").glob("*.json"))] == ["scheduler_delayed"]
+    assert len(report["deliveries"]) == 1
 
 
 def test_repeated_detection_and_later_healthy_retries_do_not_duplicate_recovery(history):
