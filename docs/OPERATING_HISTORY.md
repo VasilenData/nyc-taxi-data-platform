@@ -5,34 +5,66 @@ workflows activate from the default branch for the window below.** No multiweek 
 history, outbound email delivery, persistent cloud warehouse or live taxi feed is
 claimed. AWS remains offline-only.
 
-## Interim finding, 10 December 2026: the scheduler, not the pipeline, misses the deadline
+## Interim finding, 13 December 2026: the scheduler, not the pipeline, misses the deadline
 
-Across the **24 scheduled replays from 15 November to 9 December 2026**, every
-replay step completed: load, dbt models/tests and atomic publication. The red
-runs come from the independent freshness check, which is doing its job: GitHub
-created the scheduled run **8.7 hours after the 03:17 UTC due time at the median**
-(minimum 1.1 h, maximum 23.1 h), so publication landed outside the three-hour
-allowance in **23 of 24 slots**. Only the 4 December slot launched in time and passed.
+Across the **29 daily slots from 15 November to 13 December 2026**, GitHub created
+**28 scheduled runs**; the 3 December slot never got one. The first run stopped
+before the replay on a metadata timeout (see below). **All 27 replays that ran
+completed** load, dbt models/tests and atomic publication in **5.8 to 10.6
+seconds**, and the independent checker found the warehouse matching each one.
+The red runs come from the freshness check, which did its job: GitHub created the
+scheduled run **9.2 hours after the 03:17 UTC due time at the median** (minimum
+1.1 h, maximum 23.1 h), so **27 of 28 runs launched after the three-hour allowance
+had already passed**. Only the 4 December slot launched in time and passed.
 
-| Measure (24 scheduled slots) | Observed |
+| Measure (29 daily slots, 15 November to 13 December) | Observed |
 |---|---|
-| Replay step succeeded | 24 / 24 |
-| Published within the 3-hour freshness allowance | 1 / 24 |
-| Median launch delay after due time | 8.7 h |
+| Scheduled runs GitHub created | 28 / 29 (none for 3 December) |
+| Replay step succeeded | 27 / 28 (15 November stopped at a metadata timeout) |
+| Replay time, load to publication | 5.8 to 10.6 s (median 8.6 s) |
+| Warehouse matched the latest publication | 27 / 27 replays |
+| Published within the 3-hour freshness allowance | 1 / 29 |
+| Median launch delay after due time | 9.2 h |
 | Worst launch delay | 23.1 h (2 December slot, created 3 December 02:24 UTC) |
 
-Delays are computed from each run's `created_at` in the
-[workflow run history](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/operating-replay.yml),
-consistent with GitHub's note that scheduled workflows can be delayed or dropped
-during periods of high load
+Every row is in the [per-slot record](operations/scheduled-replay-2026-12-13/runs.json):
+run ID, creation time, launch delay, replay time, checker state and warehouse
+match, read from the
+[workflow run history](https://github.com/VasilenData/nyc-taxi-data-platform/actions/workflows/operating-replay.yml)
+and each run's job log. This is consistent with GitHub's note that scheduled
+workflows can be delayed or dropped during periods of high load
 ([docs](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)).
 
-**Decision.** The three-hour rule and the failed slots stay unchanged; relaxing
-the deadline after the fact would hide the finding. For a real freshness target,
-hosted cron should not be the trigger: an external scheduler (for example a
-cloud scheduler calling `workflow_dispatch`, or the orchestrator's own schedule
-on persistent compute) would own launch time, and the existing checker would keep
-measuring publication. The window ends on 14 December; a final summary will follow.
+**Correction.** The 10 December version of this summary reported 24 of 24 replay
+steps succeeding. The 15 November run never reached the replay step, so the
+correct figure was 23 of 24.
+
+**Decision (10 December).** The three-hour rule and the failed slots stay
+unchanged; relaxing the deadline after the fact would hide the finding. For a real
+freshness target, hosted cron should not be the trigger: an external scheduler
+(for example a cloud scheduler calling `workflow_dispatch`, or the orchestrator's
+own schedule on persistent compute) would own launch time, and the existing
+checker would keep measuring publication.
+
+**Change (14 December): attribute the miss, keep the rule.** A red run used to
+mean either "the pipeline failed" or "GitHub started it late". The checker now
+separates the two:
+
+- If ingestion or publication overran its own budget (60 s and 360 s), or any
+  step failed, the slot fails exactly as before.
+- If the pipeline met every budget it controls and publication still landed after
+  the three-hour allowance, the only remaining cause is a late start. The slot is
+  recorded as `scheduler_delayed`: still counted as a missed deadline, still
+  delivered to the local inbox, and shown as a GitHub warning with the launch
+  delay in hours, but not reported as a pipeline failure.
+- The schedule monitor applies the same rule. A run that GitHub created late and
+  that finished within the workflow's 12-minute limit is `scheduler_delayed`; a
+  slow, failed or missing run still fails.
+
+The three-hour rule is unchanged, and the 27 earlier red runs keep their original
+results: the monitor still reports those slots as failed, so this record is not
+rewritten after the fact. The window ends on 14 December; a final summary will
+follow.
 
 ## First scheduled attempt: delayed launch and unavailable metadata
 
