@@ -27,6 +27,8 @@ flowchart TD
     P --> O["main: views on the last good release"]
 ```
 
+**Data model:** grain, keys, history strategy and consumers for every table are in [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+
 ## Run it
 
 Python 3.11+. Uses two bundled 15,000-row extracts; no download or cloud account.
