@@ -1,9 +1,8 @@
 name: Historical replay schedule monitor
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '47 6 15-30 11 *'
-    - cron: '47 6 1-15 12 *'
+  # The 30-day window (15 Nov to 14 Dec 2026) is over, so the schedule was removed
+  # on 15 Dec 2026. Final record: docs/OPERATING_HISTORY.md. Manual runs still work.
 permissions:
   contents: read
   actions: read
