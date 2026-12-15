@@ -13,7 +13,7 @@
 - **31,593,944 rows** (TLC, Jan to Oct 2023): 30,694,510 valid facts plus 899,434 quarantined rows reconcile exactly ([run](measurements/full-quality-2026-11-15.json)).
 - **A failed candidate changes nothing.** An exception or process death before commit leaves all nine consumer relations intact ([tests](tests/test_publication.py)).
 - **Publication from 11.4 s to 0.35 s** (median of 3 runs each). One transaction repoints eight views (about 4 ms) instead of copying tables. Full pipeline 68.1 s to 52.6 s, faster in all 3 before/after pairs ([measurements](measurements/publication-swap-repeat-2026-12-13/)).
-- **30-day scheduled replay:** GitHub's cron launched 28 runs for 29 daily slots (to Dec 13) a median 9.2 h late, and 27 of 28 started after the 3-hour freshness deadline. Every replay that ran published in under 11 s with a matching warehouse. The checker now fails pipeline misses and logs launch delay as a warning ([analysis](docs/OPERATING_HISTORY.md), [per-run record](docs/operations/scheduled-replay-2026-12-13/runs.json)).
+- **30-day scheduled replay, finished:** GitHub's cron created 29 runs for 30 daily slots, a median 9.3 h late, and 28 of 29 started after the 3-hour freshness deadline. Every replay that ran published in 5.8 to 10.6 s with a matching warehouse, so each miss was a late start, not a pipeline fault. The checker now reports a late start as a warning and fails only pipeline misses ([analysis](docs/OPERATING_HISTORY.md), [per-slot record](docs/operations/scheduled-replay-final-2026-12-15/runs.json)).
 
 ```mermaid
 flowchart TD
