@@ -5,6 +5,39 @@ workflows activate from the default branch for the window below.** No multiweek 
 history, outbound email delivery, persistent cloud warehouse or live taxi feed is
 claimed. AWS remains offline-only.
 
+## Final result, 15 December 2026: every missed deadline was a late start
+
+The window closed on 14 December. Across all **30 daily slots, 15 November to
+14 December 2026**:
+
+| Measure (30 daily slots) | Observed |
+|---|---|
+| Scheduled runs GitHub created | 29 / 30 (none for 3 December) |
+| Replay step succeeded | 28 / 29 (15 November stopped on a GitHub metadata timeout before the replay; retries added) |
+| Replay time, load to publication | 5.8 to 10.6 s (median 8.6 s) |
+| Warehouse matched the latest publication | 28 / 28 replays |
+| Launch delay after the 03:17 UTC due time | median 9.3 h, minimum 1.1 h, maximum 23.1 h |
+| Runs created after the 3-hour allowance | 28 / 29 |
+| Published within the allowance | 1 / 30 (4 December) |
+
+**What it shows.** No replay that ran was slow, failed, or left the warehouse out
+of step with the publication. Each missed deadline traces to when GitHub created
+the run. The last slot (14 December, created 16.1 h late) was the first one
+checked with the attribution added on 14 December: it was recorded as
+`scheduler_delayed`, shown as a warning, and the run passed. The 26 earlier
+`late_publication` slots keep their original red results.
+
+**What I would change for a real freshness target.** Move the trigger off hosted
+cron: an external scheduler calling `workflow_dispatch`, or the orchestrator's own
+schedule on persistent compute (the Dagster daemon), and keep this checker
+measuring publication time.
+
+**Decommissioned.** Both scheduled triggers were removed on 15 December
+(commits `06f1edc`, `a2855d2`); the workflows still run by hand. The full
+per-slot record is in
+[operations/scheduled-replay-final-2026-12-15/runs.json](operations/scheduled-replay-final-2026-12-15/runs.json);
+the 13 December interim record is kept unchanged.
+
 ## Interim finding, 13 December 2026: the scheduler, not the pipeline, misses the deadline
 
 Across the **29 daily slots from 15 November to 13 December 2026**, GitHub created
